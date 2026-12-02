@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Laboratorio 3D · cinco propuestas para davidantizar.com</title>
+<meta name="description" content="Cinco propuestas de portada en 3D para davidantizar.com, construidas con three.js.">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(assets/fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(assets/fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(assets/fonts/space-grotesk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(assets/fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{
+    --oro:#E0B25C; --oro-claro:#F3D992; --marfil:#F7F3EA; --humo:#B9B2A2;
+    --bg:#06070b; --panel:#0d0f15; --linea:rgba(247,243,234,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--marfil);
+    font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(70% 40% at 50% -10%,rgba(224,178,92,.13),rgba(0,0,0,0) 60%),
+      radial-gradient(50% 50% at 100% 100%,rgba(90,120,200,.08),rgba(0,0,0,0) 60%)}
+  .envoltura{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(22px,4vw,56px)}
+
+  .barra{display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding-bottom:clamp(22px,3vw,38px);border-bottom:1px solid var(--linea)}
+  .marca{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--oro);font-weight:600}
+  .marca small{display:block;margin-top:6px;letter-spacing:.2em;color:rgba(247,243,234,.4);font-weight:400;font-size:.92em}
+  .sello{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(247,243,234,.5);
+    border:1px solid var(--linea);border-radius:999px;padding:8px 14px}
+
+  header.hero{padding:clamp(34px,6vw,78px) 0 clamp(26px,4vw,48px)}
+  h1{margin:0;font-weight:600;letter-spacing:-.035em;line-height:.94;
+    font-size:clamp(38px,7.2vw,86px);max-width:18ch}
+  h1 em{font-style:normal;color:var(--oro-claro)}
+  .entrada{margin-top:22px;max-width:62ch;color:rgba(247,243,234,.66);font-size:clamp(14px,1.25vw,18px);line-height:1.6}
+  .entrada b{color:var(--marfil);font-weight:500}
+
+  .rejilla{display:grid;gap:clamp(18px,2.4vw,30px);grid-template-columns:1fr;margin-top:8px}
+  @media(min-width:820px){.rejilla{grid-template-columns:1fr 1fr}}
+
+  .propuesta{grid-column:span 1;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    background:linear-gradient(170deg,rgba(20,22,30,.9),rgba(9,10,14,.94));
+    border:1px solid var(--linea);border-radius:18px;overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+  .propuesta:hover{transform:translateY(-5px);border-color:rgba(224,178,92,.45);
+    box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .propuesta:nth-child(1),.propuesta:nth-child(5){grid-column:span 1}
+  @media(min-width:1100px){.propuesta.doble{grid-column:span 2;flex-direction:row;align-items:stretch}}
+  .propuesta.doble .tapa{flex:1.15}
+  .propuesta.doble .cuerpo{flex:.85;display:flex;flex-direction:column;justify-content:center}
+
+  .tapa{position:relative;aspect-ratio:16/10;overflow:hidden;background:#05060a;border-bottom:1px solid var(--linea)}
+  @media(min-width:1100px){.propuesta.doble .tapa{border-bottom:0;border-right:1px solid var(--linea);aspect-ratio:auto}}
+  .tapa img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .propuesta:hover .tapa img{transform:scale(1.035)}
+  .num{position:absolute;left:14px;top:12px;font-size:11px;letter-spacing:.24em;font-weight:600;
+    color:#241a05;background:linear-gradient(160deg,#fbe7a8,#E0B25C 55%,#b08a38);
+    padding:5px 10px;border-radius:999px}
+
+  .cuerpo{padding:clamp(18px,2.2vw,26px)}
+  .cuerpo h2{margin:0;font-size:clamp(21px,2.2vw,28px);font-weight:600;letter-spacing:-.02em}
+  .cuerpo p{margin:9px 0 0;color:rgba(247,243,234,.62);font-size:14.5px;line-height:1.55}
+  .tec{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .tec span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(224,178,92,.92);
+    border:1px solid rgba(224,178,92,.28);border-radius:999px;padding:5px 10px}
+  .ir{margin-top:18px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro-claro);
+    display:inline-flex;align-items:center;gap:9px}
+  .ir svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;
+    transition:transform .3s}
+  .propuesta:hover .ir svg{transform:translateX(5px)}
+
+  footer{margin-top:clamp(38px,6vw,72px);padding-top:26px;border-top:1px solid var(--linea);
+    display:grid;gap:22px;grid-template-columns:1fr;color:rgba(247,243,234,.5);font-size:13.5px;line-height:1.6}
+  @media(min-width:820px){footer{grid-template-columns:1.4fr 1fr}}
+  footer h3{margin:0 0 10px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--oro)}
+  footer ul{margin:0;padding-left:18px}
+  footer li{margin-bottom:6px}
+  .firma{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,234,.35);margin-top:26px}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <div class="barra">
+    <div class="marca">Ntizar<small>davidantizar.com</small></div>
+    <div class="sello">Laboratorio 3D · cinco propuestas</div>
+  </div>
+
+  <header class="hero">
+    <h1>Cinco maneras<br>de entrar en <em>la misma casa</em>.</h1>
+    <p class="entrada">Cinco portadas distintas para <b>davidantizar.com</b>, hechas con <b>three.js</b> y la misma
+      baraja: siete cartas de colección, siete puertas reales. Cada propuesta cambia el gesto —girar, abrir,
+      deslizar, orbitar, repartir— pero no el contenido. Todas cargan sin frameworks, sin build y sin backend.</p>
+  </header>
+
+  <main class="rejilla">
+    <a class="propuesta doble" href="01-mazo/">
+      <div class="tapa"><span class="num">01</span><img src="shots/e-01.jpg" alt="Siete cartas en abanico flotando"></div>
+      <div class="cuerpo">
+        <h2>El mazo</h2>
+        <p>Las siete cartas flotan en un vacío dorado. Arrastras y el mazo gira con inercia; la carta bajo el
+          cursor se levanta y se endereza. Tocar abre su puerta.</p>
+        <div class="tec"><span>inercia con puntero</span><span>raycasting</span><span>entorno PMREM</span></div>
+        <div class="ir">Abrir propuesta <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="propuesta" href="02-booster/">
+      <div class="tapa"><span class="num">02</span><img src="shots/e-02.jpg" alt="Sobre dorado abierto con siete cartas en arco"></div>
+      <div class="cuerpo">
+        <h2>El sobre</h2>
+        <p>Un booster metálico cerrado. Al abrirlo suelta chispas y las cartas salen volando una a una hasta
+          colocarse en arco. Se puede volver a guardar.</p>
+        <div class="tec"><span>unboxing animado</span><span>partículas</span><span>foil procedural</span></div>
+        <div class="ir">Abrir propuesta <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="propuesta" href="03-galeria/">
+      <div class="tapa"><span class="num">03</span><img src="shots/e-03.jpg" alt="Pasillo de galería con marcos dorados"></div>
+      <div class="cuerpo">
+        <h2>La galería</h2>
+        <p>Un pasillo de museo de noche: siete marcos dorados, siete focos. El scroll es el que camina y el
+          texto de cada puerta aparece al llegar a su marco.</p>
+        <div class="tec"><span>scroll como cámara</span><span>sombras reales</span><span>focos volumétricos</span></div>
+        <div class="ir">Abrir propuesta <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="propuesta" href="04-constelacion/">
+      <div class="tapa"><span class="num">04</span><img src="shots/e-04.jpg" alt="Siete cartas orbitando un núcleo de luz"></div>
+      <div class="cuerpo">
+        <h2>La constelación</h2>
+        <p>Todo lo que publico gira alrededor de un mismo sitio. Arrastras para orbitar, la rueda acerca, y
+          al tocar una carta la cámara vuela hasta ella.</p>
+        <div class="tec"><span>órbita de cámara</span><span>billboard suave</span><span>nebulosa procedural</span></div>
+        <div class="ir">Abrir propuesta <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+
+    <a class="propuesta" href="05-mesa/">
+      <div class="tapa"><span class="num">05</span><img src="shots/e-05.jpg" alt="Siete cartas repartidas sobre fieltro"></div>
+      <div class="cuerpo">
+        <h2>La mesa</h2>
+        <p>Fieltro, luz de lámpara y sombras de contacto. Al entrar, las cartas se reparten solas desde el
+          mazo. Es la versión más táctil: parece que se puede coger.</p>
+        <div class="tec"><span>reparto animado</span><span>sombras de contacto</span><span>fieltro procedural</span></div>
+        <div class="ir">Abrir propuesta <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></div>
+      </div>
+    </a>
+  </main>
+
+  <footer>
+    <div>
+      <h3>Lo que hay debajo</h3>
+      <ul>
+        <li>Una sola baraja: las cartas se generan en canvas (marco dorado, ventana holo, PV, rareza y numeración) y se usan como textura en las cinco escenas.</li>
+        <li>El arte es el de la web actual, sin retocar: las siete imágenes de <code>assets/cartas</code>.</li>
+        <li>Cero dependencias de build: three.js desde CDN y JavaScript plano. Se puede servir en cualquier sitio estático.</li>
+        <li>Cada propuesta deja los siete enlaces reales en un <code>nav</code> para lectores de pantalla y sin JavaScript.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Probado en</h3>
+      <ul>
+        <li>Chrome headless con WebGL por software, 1600×1000 y 390×844.</li>
+        <li>Las siete cartas caben en pantalla en escritorio y móvil.</li>
+        <li>Sin errores de consola; sólo el favicon ausente en la sonda.</li>
+      </ul>
+    </div>
+  </footer>
+  <div class="firma">Hecho con ❤️ por David Antizar · propuestas, no producción</div>
+</div>
+</body>
+</html>

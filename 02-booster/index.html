@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>02 · El sobre — davidantizar.com</title>
+<meta name="description" content="Propuesta 02: un booster dorado que se abre y suelta las siete puertas de davidantizar.com.">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--oro:#E0B25C;--oro-claro:#F3D992;--marfil:#F7F3EA;--negro:#05070A}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--negro);color:var(--marfil);overflow:hidden;
+    font-family:"Space Grotesk",system-ui,-apple-system,sans-serif}
+  #lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+  .atmosfera{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(58% 46% at 50% 44%,rgba(224,178,92,.16),rgba(224,178,92,0) 64%),
+      radial-gradient(100% 70% at 50% 116%,rgba(140,96,28,.22),rgba(0,0,0,0) 62%),
+      linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 60%,rgba(0,0,0,.8))}
+  .grano{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:clamp(20px,3.4vw,46px);
+    display:grid;grid-template-rows:auto 1fr auto}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start}
+  .marca{font-size:clamp(11px,.82vw,13px);letter-spacing:.34em;text-transform:uppercase;color:var(--oro);font-weight:600}
+  .marca small{display:block;margin-top:7px;letter-spacing:.22em;color:rgba(247,243,234,.44);font-weight:400;font-size:.86em}
+  .pilula{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(224,178,92,.42);
+    border-radius:999px;padding:7px 14px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(247,243,234,.72);background:rgba(12,13,18,.55);backdrop-filter:blur(6px)}
+  .pilula i{width:6px;height:6px;border-radius:50%;background:var(--oro);box-shadow:0 0 10px var(--oro)}
+  .pie{display:flex;justify-content:space-between;align-items:flex-end;gap:26px}
+  h1{margin:0;font-weight:600;line-height:.98;letter-spacing:-.025em;font-size:clamp(30px,4.6vw,66px);max-width:15ch}
+  h1 em{font-style:normal;color:var(--oro-claro)}
+  .sub{margin:.8em 0 0;max-width:36ch;color:rgba(247,243,234,.62);font-size:clamp(13px,1.02vw,16px);line-height:1.5}
+  .cta{pointer-events:auto;border:0;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;gap:11px;padding:15px 26px;border-radius:999px;
+    background:linear-gradient(160deg,#fbe7a8,#E0B25C 45%,#b08a38);color:#241a05;
+    font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    box-shadow:0 16px 40px rgba(224,178,92,.28),inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .18s ease,box-shadow .18s ease}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 22px 48px rgba(224,178,92,.36),inset 0 1px 0 rgba(255,255,255,.6)}
+  .cta[disabled]{opacity:.35;pointer-events:none}
+  .cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .aviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;max-width:340px;
+    background:rgba(10,11,15,.95);border:1px solid rgba(224,178,92,.4);border-radius:14px;padding:22px;
+    font-size:14px;line-height:1.5;text-align:center;display:none}
+  .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:760px){.hud{padding:18px 16px 20px}.pie{flex-direction:column;align-items:flex-start;gap:16px}h1{max-width:13ch}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Sobre dorado tridimensional"></canvas>
+<div class="atmosfera"></div><div class="grano"></div>
+
+<header class="hud">
+  <div class="cab">
+    <div class="marca">Ntizar<small>davidantizar.com</small></div>
+    <div class="pilula"><i></i><span id="estado">Booster cerrado</span></div>
+  </div>
+  <div class="pie">
+    <div>
+      <h1 id="titulo">Un sobre.<br>Siete <em>puertas</em>.</h1>
+      <p class="sub" id="sub">Siete cartas, una legendaria. Ábrelo y cada carta te lleva a un sitio real.</p>
+    </div>
+    <button class="cta" id="cta">Abrir el sobre
+      <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="solo-lectores" aria-label="Puertas del sitio"><ul id="lectores"></ul></nav>
+<div class="aviso" id="aviso"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/datos.js"></script>
+<script src="../shared/carta.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MAZO = window.MAZO;
+  document.getElementById('lectores').innerHTML =
+    MAZO.map(d => `<li><a href="${d.url}"${d.ext?' target="_blank" rel="noopener"':''}>${d.nombre}</a></li>`).join('');
+
+  const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
+  if (!window.THREE) { aviso('No se pudo cargar three.js.'); return; }
+  const lienzo = document.getElementById('lienzo');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: false }); }
+  catch (e) { aviso('Sin WebGL en este navegador.'); return; }
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color('#05070A');
+  escena.fog = new THREE.FogExp2('#05070A', 0.06);
+  const camara = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 100);
+  camara.position.set(0, 0.1, 7.0);
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* luces */
+  escena.add(new THREE.HemisphereLight('#ffeccb', '#08090d', 0.5));
+  const key = new THREE.DirectionalLight('#fff2d0', 2.4); key.position.set(2.2, 3.4, 4.0);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 1; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0006; escena.add(key);
+  const rim = new THREE.DirectionalLight('#7fa6ff', 1.05); rim.position.set(-3.4, 0.8, -2.6); escena.add(rim);
+  const foco = new THREE.PointLight('#E0B25C', 30, 20, 2); foco.position.set(0, -0.4, 2.6); escena.add(foco);
+
+  /* ---------------- textura del sobre ---------------- */
+  const SW = 900, SH = 1260;
+  function texturaSobre() {
+    const c = document.createElement('canvas'); c.width = SW; c.height = SH;
+    const g = c.getContext('2d');
+
+    /* foil metálico */
+    const foil = g.createLinearGradient(0, 0, SW, SH);
+    foil.addColorStop(0, '#ffeeb8'); foil.addColorStop(.16, '#e6c375');
+    foil.addColorStop(.34, '#a8812f'); foil.addColorStop(.5, '#f8e6ae');
+    foil.addColorStop(.66, '#8f6c22'); foil.addColorStop(.84, '#e8c882'); foil.addColorStop(1, '#fff3c9');
+    g.fillStyle = foil; g.fillRect(0, 0, SW, SH);
+
+    /* bandas diagonales especulares */
+    g.globalCompositeOperation = 'overlay';
+    for (let x = -SH; x < SW + SH; x += 34) {
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + SH * .55, SH);
+      g.strokeStyle = 'rgba(255,255,255,' + (Math.random() * .05 + .04) + ')';
+      g.lineWidth = 14; g.stroke();
+    }
+
+    /* anillos concéntricos */
+    g.globalCompositeOperation = 'soft-light';
+    for (let r = 60; r < 820; r += 42) {
+      g.beginPath(); g.arc(SW / 2, SH * .46, r, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(60,40,8,.28)'; g.lineWidth = 2.4; g.stroke();
+      g.beginPath(); g.arc(SW / 2, SH * .46, r + 12, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(255,248,215,.35)'; g.lineWidth = 1.4; g.stroke();
+    }
+
+    /* crimp arriba y abajo */
+    function crimp(y0) {
+      const gr = g.createLinearGradient(0, y0, 0, y0 + 54);
+      gr.addColorStop(0, 'rgba(255,244,205,.95)'); gr.addColorStop(.5, 'rgba(170,132,52,.95)');
+      gr.addColorStop(1, 'rgba(255,238,190,.9)');
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = gr; g.fillRect(0, y0, SW, 54);
+      g.globalCompositeOperation = 'overlay';
+      for (let x = 0; x < SW; x += 7) {
+        g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y0, 3, 54);
+        g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x + 3, y0, 2, 54);
+      }
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = 'rgba(70,50,14,.45)'; g.fillRect(0, y0 + 54, SW, 2);
+    }
+    crimp(0); crimp(SH - 54);
+
+    /* ventana con la portada del sitio */
+    g.globalCompositeOperation = 'source-over';
+    const VX = 96, VY = 336, VW = SW - 192, VH = 436;
+    g.save(); g.beginPath(); g.rect(VX, VY, VW, VH); g.clip();
+    const gr2 = g.createLinearGradient(VX, VY, VX + VW, VY + VH);
+    gr2.addColorStop(0, '#4a3408'); gr2.addColorStop(.5, '#12100a'); gr2.addColorStop(1, '#3a2706');
+    g.fillStyle = gr2; g.fillRect(VX, VY, VW, VH);
+    /* rayos del núcleo */
+    g.translate(VX + VW / 2, VY + VH / 2);
+    for (let i = 0; i < 34; i++) {
+      g.rotate(Math.PI * 2 / 34);
+      const rg = g.createLinearGradient(0, 0, 0, -VH * .52);
+      rg.addColorStop(0, 'rgba(255,231,170,.75)'); rg.addColorStop(1, 'rgba(255,200,90,0)');
+      g.fillStyle = rg; g.beginPath(); g.moveTo(-7, 0); g.lineTo(7, 0); g.lineTo(0, -VH * .55); g.fill();
+    }
+    const nucleo = g.createRadialGradient(0, 0, 4, 0, 0, 150);
+    nucleo.addColorStop(0, '#fffdf2'); nucleo.addColorStop(.35, 'rgba(255,226,150,.9)');
+    nucleo.addColorStop(1, 'rgba(255,200,90,0)');
+    g.fillStyle = nucleo; g.beginPath(); g.arc(0, 0, 150, 0, Math.PI * 2); g.fill();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'screen';
+    const esp = g.createLinearGradient(VX, VY + VH, VX + VW, VY);
+    esp.addColorStop(.3, 'rgba(255,255,255,0)'); esp.addColorStop(.5, 'rgba(255,255,255,.30)');
+    esp.addColorStop(.7, 'rgba(255,255,255,0)');
+    g.fillStyle = esp; g.fillRect(VX, VY, VW, VH);
+    g.restore();
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = 'rgba(255,248,214,.85)'; g.lineWidth = 5; g.strokeRect(VX, VY, VW, VH);
+
+    /* titular del sobre */
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(255,248,220,.85)'; g.shadowBlur = 14;
+    g.fillStyle = '#2a1d05';
+    g.font = '700 48px "Space Grotesk", system-ui, sans-serif';
+    g.letterSpacing = '14px'; g.fillText('NTIZAR', SW / 2, 158);
+    g.font = '500 21px "Space Grotesk", system-ui, sans-serif';
+    g.letterSpacing = '7px'; g.fillStyle = 'rgba(42,29,5,.82)';
+    g.fillText('DAVIDANTIZAR.COM', SW / 2, 208);
+    g.shadowBlur = 0;
+
+    /* banda inferior */
+    g.letterSpacing = '5px'; g.font = '600 24px "Space Grotesk", system-ui, sans-serif';
+    g.fillStyle = '#2a1d05';
+    g.fillText('7 CARTAS · 1 LEGENDARIA', SW / 2, SH - 152);
+    g.font = '500 17px "Space Grotesk", system-ui, sans-serif';
+    g.fillStyle = 'rgba(42,29,5,.62)'; g.letterSpacing = '4px';
+    g.fillText('SERIE 01 — SIETE PUERTAS', SW / 2, SH - 112);
+    g.letterSpacing = '0px';
+
+    /* viñeta del foil */
+    g.globalCompositeOperation = 'multiply';
+    const vig = g.createRadialGradient(SW / 2, SH / 2, SH * .28, SW / 2, SH / 2, SH * .78);
+    vig.addColorStop(0, 'rgba(255,255,255,1)'); vig.addColorStop(1, 'rgba(120,92,40,1)');
+    g.fillStyle = vig; g.fillRect(0, 0, SW, SH);
+
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+
+  /* ---------------- escena ---------------- */
+  const sobre = new THREE.Group();
+  escena.add(sobre);
+  const cartas = [];
+  const anchoC = 1.44, altoC = anchoC * (CARTA.H / CARTA.W);
+
+  let fase = 0;              // 0 cerrado, 1 abriendo, 2 abierto
+  let tInicio = 0, hover = -1, activa = -1;
+
+  async function montar() {
+    escena.environment = CARTA.entorno(renderer, '#8A6A3E');
+
+    /* cuerpo del sobre */
+    const texF = texturaSobre();
+    const oro = new THREE.MeshPhysicalMaterial({ color: '#D9B567', metalness: .95, roughness: .3, envMapIntensity: 1.2 });
+    const frente = new THREE.MeshPhysicalMaterial({
+      map: texF, metalness: .88, roughness: .34, envMapIntensity: 1.15,
+      clearcoat: .5, clearcoatRoughness: .28
+    });
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.78, 0.22),
+      [oro, oro, oro, oro, frente, oro]);
+    cuerpo.castShadow = true; cuerpo.receiveShadow = true;
+    sobre.add(cuerpo);
+    sobre.position.z = 0;
+
+    /* halo detrás */
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: CARTA.glow(512), color: '#E0B25C', transparent: true, opacity: .38,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    halo.scale.set(7.4, 7.4, 1); halo.position.set(0, 0, -2.2);
+    escena.add(halo);
+    sobre.userData.halo = halo;
+
+    /* cartas: se crean ocultas dentro del sobre */
+    const geo = new THREE.BoxGeometry(anchoC, altoC, 0.014);
+    const canto = new THREE.MeshPhysicalMaterial({ color: '#C9A55C', metalness: .95, roughness: .28, envMapIntensity: 1.1 });
+    for (let i = 0; i < MAZO.length; i++) {
+      const d = MAZO[i];
+      const tex = await CARTA.textura(d, i, MAZO.length);
+      const m = new THREE.MeshPhysicalMaterial({
+        map: tex, roughness: .42, metalness: .12, clearcoat: .55, clearcoatRoughness: .32, envMapIntensity: .95
+      });
+      const malla = new THREE.Mesh(geo, [canto, canto, canto, canto, m, canto]);
+      malla.castShadow = true;
+      const g = new THREE.Group();
+      g.add(malla);
+      g.userData = { i, d, pos: new THREE.Vector3(), rot: new THREE.Euler(), escala: 1 };
+      g.visible = false;
+      escena.add(g);
+      cartas.push(g);
+    }
+
+    /* posiciones finales: arco con profundidad */
+    const n = cartas.length, centro = (n - 1) / 2;
+    cartas.forEach((g, i) => {
+      const u = (i - centro) / centro;             // -1 .. 1
+      const x = u * 2.42;
+      const y = 0.46 - Math.pow(Math.abs(u), 1.7) * 0.92;
+      const z = -Math.pow(Math.abs(u), 2) * 0.9;
+      const ry = -u * 0.34;
+      const rz = -u * 0.10;
+      g.userData.pos.set(x, y, z);
+      g.userData.rot.set(0, ry, rz);
+    });
+
+    window.__listo = true;
+    window.__estado = () => ({ fase, cartas: cartas.length, hover, activa,
+      sobreY: +sobre.position.y.toFixed(2), fps: fpsMedidos,
+      abiertas: cartas.filter(c => c.visible).length });
+  }
+
+  /* ---------------- partículas de chispa ---------------- */
+  let chispas = null;
+  function lanzarChispas() {
+    const n = 260, pos = new Float32Array(n * 3), vel = [];
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - .5) * .5;
+      pos[i * 3 + 1] = (Math.random() - .5) * .5;
+      pos[i * 3 + 2] = .3;
+      const a = Math.random() * Math.PI * 2, e = (Math.random() - .3) * 2.2, s = 1.2 + Math.random() * 2.6;
+      vel.push(new THREE.Vector3(Math.cos(a) * Math.cos(e) * s, Math.sin(e) * s + 1.0, Math.sin(a) * Math.cos(e) * s * .6));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ size: .07, map: CARTA.glow(64), transparent: true,
+      opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, color: '#FFE7AE' });
+    chispas = new THREE.Points(geo, mat);
+    chispas.userData = { vel, vida: 0 };
+    escena.add(chispas);
+  }
+
+  /* ---------------- apertura ---------------- */
+  function abrir() {
+    if (fase !== 0) return;
+    fase = 1; tInicio = performance.now();
+    lanzarChispas();
+    document.getElementById('cta').textContent = 'Abriendo…';
+    document.getElementById('cta').setAttribute('disabled', '');
+    document.getElementById('estado').textContent = 'Abriendo';
+  }
+
+  document.getElementById('cta').addEventListener('click', abrir);
+  lienzo.addEventListener('click', () => { if (fase === 0) abrir(); });
+  addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); abrir(); } });
+
+  /* ---------------- puntero ---------------- */
+  const rastro = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  lienzo.addEventListener('pointermove', (ev) => {
+    if (fase !== 2) return;
+    const r = lienzo.getBoundingClientRect();
+    ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+    rastro.setFromCamera(ndc, camara);
+    const hit = rastro.intersectObjects(cartas.map(c => c.children[0]), false);
+    let idx = -1;
+    if (hit.length) { let o = hit[0].object; while (o && o.userData.i === undefined) o = o.parent; if (o) idx = o.userData.i; }
+    hover = idx;
+    lienzo.style.cursor = idx >= 0 ? 'pointer' : 'default';
+  });
+  lienzo.addEventListener('pointerleave', () => { hover = -1; });
+  lienzo.addEventListener('pointerup', () => {
+    if (fase === 2 && hover >= 0) {
+      const d = MAZO[hover]; activa = hover;
+      if (d.ext) window.open(d.url, '_blank', 'noopener'); else location.href = d.url;
+    }
+  });
+
+  /* ---------------- resize ---------------- */
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  function medir() {
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(innerWidth, innerHeight, false);
+    camara.aspect = innerWidth / innerHeight;
+    const movil = innerWidth < 760;
+    camara.position.z = movil ? 8.9 : 7.0;
+    camara.position.y = movil ? 0.35 : 0.1;
+    camara.lookAt(0, 0, 0);
+    camara.updateProjectionMatrix();
+  }
+  addEventListener('resize', medir); medir();
+
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  let t0 = performance.now(), frames = 0, fpsMedidos = 0, ultimoFps = t0;
+
+  function bucle(ahora) {
+    const dt = Math.min((ahora - t0) / 1000, .05); t0 = ahora;
+    frames++;
+    if (ahora - ultimoFps > 900) { fpsMedidos = Math.round(frames * 1000 / (ahora - ultimoFps)); frames = 0; ultimoFps = ahora; }
+    const t = ahora / 1000;
+
+    /* sobre: flota y gira */
+    if (fase === 0) {
+      sobre.rotation.y = reducido ? 0 : Math.sin(t * .7) * .14;
+      sobre.rotation.z = reducido ? 0 : Math.sin(t * .53) * .012;
+      sobre.position.y = reducido ? 0 : Math.sin(t * .9) * .05;
+      foco.intensity = 26 + Math.sin(t * 2) * 5;
+    } else if (fase === 1) {
+      const p = Math.min((ahora - tInicio) / 1100, 1);
+      const e = easeInOut(p);
+      sobre.position.y = -e * 3.1;
+      sobre.rotation.y = e * .5;
+      sobre.rotation.x = -e * .35;
+      sobre.scale.setScalar(1 - e * .12);
+      sobre.traverse(o => { if (o.material && o.material.map) { o.material.transparent = true; o.material.opacity = 1 - e; } });
+
+      /* las cartas salen una a una */
+      cartas.forEach((g, i) => {
+        const tp = (ahora - tInicio - 260 - i * 105) / 900;
+        if (tp < 0) return;
+        g.visible = true;
+        const q = Math.min(tp, 1), e2 = easeOut(q);
+        /* arco: sale del centro hacia arriba y cae en su sitio */
+        const arcoY = Math.sin(q * Math.PI) * (1.5 + i * .06);
+        g.position.set(
+          g.userData.pos.x * e2,
+          g.userData.pos.y * e2 + arcoY,
+          g.userData.pos.z * e2 + (1 - e2) * 0.9
+        );
+        g.rotation.set(
+          (1 - e2) * (Math.random() * .6 - .3),
+          g.userData.rot.y * e2 + (1 - e2) * .5,
+          g.userData.rot.z * e2 + (1 - e2) * .9
+        );
+        g.scale.setScalar(.55 + .45 * e2);
+      });
+      if (p >= 1 && ahora - tInicio > 260 + cartas.length * 105 + 900) {
+        fase = 2;
+        sobre.visible = false;
+        document.getElementById('estado').textContent = 'Siete puertas abiertas';
+        document.getElementById('titulo').innerHTML = 'Toca una carta.<br>Se <em>abre</em> su puerta.';
+        document.getElementById('sub').textContent = 'Cada carta es un sitio real: perfil, diario, repos, producto y libro.';
+        const cta = document.getElementById('cta');
+        cta.textContent = 'Volver a guardar'; cta.removeAttribute('disabled');
+        cta.onclick = (ev) => { ev.stopPropagation(); location.reload(); };
+      }
+    } else {
+      /* abierto: respiración + hover */
+      cartas.forEach((g, i) => {
+        const d = g.userData;
+        const esH = i === hover;
+        const k = Math.min(1, dt * 8);
+        const bob = reducido ? 0 : Math.sin(t * 1.1 + i * .6) * .022;
+        const ty = d.pos.y + bob + (esH ? .30 : 0);
+        const tz = d.pos.z + (esH ? .55 : 0);
+        const rx = esH ? -.14 : 0;
+        const sc = esH ? 1.08 : 1;
+        g.position.x += (d.pos.x - g.position.x) * k;
+        g.position.y += (ty - g.position.y) * k;
+        g.position.z += (tz - g.position.z) * k;
+        g.rotation.y += (d.rot.y * (esH ? .35 : 1) - g.rotation.y) * k;
+        g.rotation.z += (d.rot.z * (esH ? .3 : 1) - g.rotation.z) * k;
+        g.rotation.x += (rx - g.rotation.x) * k;
+        g.scale.x += (sc - g.scale.x) * k;
+        g.scale.y += (sc - g.scale.y) * k;
+        g.scale.z += (sc - g.scale.z) * k;
+      });
+    }
+
+    /* chispas */
+    if (chispas) {
+      const d = chispas.userData, p = chispas.geometry.attributes.position;
+      d.vida += dt;
+      for (let i = 0; i < p.count; i++) {
+        const v = d.vel[i];
+        p.array[i * 3] += v.x * dt;
+        p.array[i * 3 + 1] += v.y * dt - 0.9 * dt * d.vida;
+        p.array[i * 3 + 2] += v.z * dt;
+        v.multiplyScalar(Math.pow(0.16, dt));
+      }
+      p.needsUpdate = true;
+      chispas.material.opacity = Math.max(0, 1 - d.vida * .55);
+      if (d.vida > 1.9) { escena.remove(chispas); chispas.geometry.dispose(); chispas.material.dispose(); chispas = null; }
+    }
+
+    renderer.render(escena, camara);
+    requestAnimationFrame(bucle);
+  }
+
+  montar().then(() => requestAnimationFrame(bucle)).catch(e => { console.error(e); aviso('La escena no arrancó.'); });
+})();
+</script>
+</body>
+</html>

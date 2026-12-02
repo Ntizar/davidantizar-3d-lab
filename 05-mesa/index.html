@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>05 · La mesa — davidantizar.com</title>
+<meta name="description" content="Propuesta 05: las siete cartas repartidas sobre una mesa de fieltro, con luz de lámpara.">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--oro:#E0B25C;--oro-claro:#F3D992;--marfil:#F7F3EA;--negro:#05070A}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--negro);color:var(--marfil);overflow:hidden;
+    font-family:"Space Grotesk",system-ui,-apple-system,sans-serif}
+  #lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+  .atmosfera{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(52% 42% at 50% 46%,rgba(255,225,170,.10),rgba(0,0,0,0) 66%),
+      linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 58%,rgba(0,0,0,.82) 100%)}
+  .grano{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:clamp(20px,3.4vw,46px);
+    display:flex;flex-direction:column;justify-content:space-between}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start}
+  .marca{font-size:clamp(11px,.82vw,13px);letter-spacing:.34em;text-transform:uppercase;color:var(--oro);font-weight:600}
+  .marca small{display:block;margin-top:7px;letter-spacing:.22em;color:rgba(247,243,234,.44);font-weight:400;font-size:.86em}
+  .pilula{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(224,178,92,.36);border-radius:999px;
+    padding:7px 14px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(247,243,234,.7);
+    background:rgba(8,10,9,.6);backdrop-filter:blur(6px)}
+  .pilula i{width:6px;height:6px;border-radius:50%;background:var(--oro);box-shadow:0 0 10px var(--oro)}
+  .pie{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  h1{margin:0;font-weight:600;line-height:.98;letter-spacing:-.025em;font-size:clamp(30px,4.4vw,64px);max-width:15ch}
+  h1 em{font-style:normal;color:var(--oro-claro)}
+  .sub{margin:.85em 0 0;max-width:36ch;color:rgba(247,243,234,.62);font-size:clamp(13px,1.02vw,16px);line-height:1.5}
+  .der{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+  .repartir{pointer-events:auto;border:1px solid rgba(224,178,92,.42);background:rgba(10,12,10,.55);
+    color:var(--oro-claro);font-family:inherit;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    padding:11px 18px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,color .2s}
+  .repartir:hover{background:rgba(224,178,92,.16);color:#fff6dd}
+  .pista{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(247,243,234,.46);white-space:nowrap}
+  .ficha{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transform:translate(-50%,-116%);
+    transition:opacity .18s;background:linear-gradient(165deg,rgba(20,22,20,.96),rgba(9,10,9,.97));
+    border:1px solid rgba(224,178,92,.4);border-radius:12px;padding:12px 16px 13px;min-width:190px;max-width:280px;
+    box-shadow:0 22px 46px rgba(0,0,0,.6)}
+  .ficha.on{opacity:1}
+  .ficha .f-nom{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .ficha .f-nom i{width:6px;height:6px;border-radius:50%;background:var(--oro);box-shadow:0 0 10px var(--oro);font-style:normal}
+  .ficha .f-meta{margin-top:6px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(224,178,92,.85)}
+  .aviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;max-width:340px;
+    background:rgba(10,11,15,.95);border:1px solid rgba(224,178,92,.4);border-radius:14px;padding:22px;
+    font-size:14px;line-height:1.5;text-align:center;display:none}
+  .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:760px){
+    .pie{flex-direction:column;align-items:flex-start;gap:14px}
+    .der{align-items:flex-start;flex-direction:row;order:-1;gap:10px}
+    .pista{display:none}
+    h1{max-width:13ch;font-size:clamp(26px,7.4vw,38px)}
+  }
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Mesa con siete cartas repartidas"></canvas>
+<div class="atmosfera"></div><div class="grano"></div>
+
+<header class="hud">
+  <div class="cab">
+    <div class="marca">Ntizar<small>davidantizar.com</small></div>
+    <div class="pilula"><i></i>Mano repartida</div>
+  </div>
+  <div class="pie">
+    <div>
+      <h1>Sobre la mesa,<br>boca <em>arriba</em>.</h1>
+      <p class="sub">Siete cartas repartidas. Ninguna esconde nada: cada una es una puerta real del sitio.</p>
+    </div>
+    <div class="der">
+      <button class="repartir" id="repartir">Repartir otra vez</button>
+      <div class="pista">Pasa el cursor · toca</div>
+    </div>
+  </div>
+</header>
+
+<div class="ficha" id="ficha" aria-hidden="true">
+  <div class="f-nom"><i></i><span id="fNom"></span></div>
+  <div class="f-meta" id="fMeta"></div>
+</div>
+<nav class="solo-lectores" aria-label="Puertas del sitio"><ul id="lectores"></ul></nav>
+<div class="aviso" id="aviso"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/datos.js"></script>
+<script src="../shared/carta.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MAZO = window.MAZO;
+  document.getElementById('lectores').innerHTML =
+    MAZO.map(d => `<li><a href="${d.url}"${d.ext?' target="_blank" rel="noopener"':''}>${d.nombre}</a></li>`).join('');
+  const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
+  if (!window.THREE) { aviso('No se pudo cargar three.js.'); return; }
+  const lienzo = document.getElementById('lienzo');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true }); }
+  catch (e) { aviso('Sin WebGL en este navegador.'); return; }
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color('#07090a');
+  escena.fog = new THREE.FogExp2('#07090a', 0.055);
+  const camara = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 60);
+  camara.position.set(0, 5.7, 4.15);
+  camara.lookAt(0, 0, 0.35);
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- luces ---------- */
+  escena.add(new THREE.HemisphereLight('#e8dcc0', '#050706', 1.5));
+  const lampara = new THREE.SpotLight('#FFE1AF', 320, 20, 0.78, 0.6, 1.4);
+  lampara.position.set(-1.6, 6.4, 2.4);
+  lampara.target.position.set(0.2, 0, 0.2);
+  lampara.castShadow = true;
+  lampara.shadow.mapSize.set(1536, 1536); lampara.shadow.radius = 3;
+  lampara.shadow.bias = -0.0012;
+  lampara.shadow.camera.near = 1; lampara.shadow.camera.far = 16;
+  escena.add(lampara, lampara.target);
+  const relleno = new THREE.DirectionalLight('#c9d6f5', 1.5); relleno.position.set(3, 5.5, 1.6); escena.add(relleno);
+  const cenital = new THREE.DirectionalLight('#fff0d2', 1.1); cenital.position.set(-2, 6, 3); escena.add(cenital);
+
+  /* ---------- fieltro ---------- */
+  function texturaFieltro() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+    const g = c.getContext('2d');
+    const base = g.createRadialGradient(512, 470, 60, 512, 512, 720);
+    base.addColorStop(0, '#16211c'); base.addColorStop(.55, '#101a16'); base.addColorStop(1, '#070d0b');
+    g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
+    /* grano de fieltro */
+    const img = g.getImageData(0, 0, 1024, 1024), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - .5) * 22;
+      d[i] = Math.max(0, d[i] + n); d[i + 1] = Math.max(0, d[i + 1] + n); d[i + 2] = Math.max(0, d[i + 2] + n);
+    }
+    g.putImageData(img, 0, 0);
+    /* fibras */
+    for (let i = 0; i < 2600; i++) {
+      const x = Math.random() * 1024, y = Math.random() * 1024, l = 6 + Math.random() * 16, a = Math.random() * Math.PI;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.strokeStyle = `rgba(${120 + Math.random() * 60},${140 + Math.random() * 50},${110 + Math.random() * 40},${.02 + Math.random() * .05})`;
+      g.lineWidth = .7; g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1.6);
+    return t;
+  }
+  const mesa = new THREE.Mesh(
+    new THREE.CircleGeometry(11, 72),
+    new THREE.MeshStandardMaterial({ map: texturaFieltro(), roughness: .97, metalness: .04, color: '#ffffff' })
+  );
+  mesa.rotation.x = -Math.PI / 2;
+  mesa.receiveShadow = true;
+  escena.add(mesa);
+
+  /* sombra de contacto: mancha borrosa bajo cada carta (la luz cenital no da contacto sola) */
+  function texturaSombra() {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.filter = 'blur(16px)';
+    g.fillStyle = 'rgba(0,0,0,.85)';
+    g.beginPath();
+    const r = 26, x = 26, y = 26, w = 204, h = 204;
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const TEXSOMBRA = texturaSombra();
+
+  /* ---------- cartas ---------- */
+  const cartas = [];
+  const anchoC = 1.26, altoC = anchoC * (CARTA.H / CARTA.W);
+  let hover = -1, repartiendo = 0, inicioReparto = 0;
+
+  async function montar() {
+    escena.environment = CARTA.entorno(renderer, '#2a3a30');
+    const geo = new THREE.BoxGeometry(anchoC, altoC, 0.012);
+    geo.rotateX(-Math.PI / 2);     // la carta nace tumbada sobre la mesa, con el arte mirando arriba
+    const canto = new THREE.MeshPhysicalMaterial({ color: '#D8D2C0', metalness: .1, roughness: .72 });
+
+    for (let i = 0; i < MAZO.length; i++) {
+      const d = MAZO[i];
+      const tex = await CARTA.textura(d, i, MAZO.length);
+      const mat = new THREE.MeshPhysicalMaterial({
+        map: tex, roughness: .52, metalness: .06, clearcoat: .32, clearcoatRoughness: .5, envMapIntensity: .45
+      });
+      const malla = new THREE.Mesh(geo, [canto, canto, canto, canto, mat, canto]);
+      malla.castShadow = true; malla.receiveShadow = true;
+
+      const g = new THREE.Group();
+      g.add(malla);
+      /* mancha de contacto, desplazada hacia donde cae la luz */
+      const sombra = new THREE.Mesh(new THREE.PlaneGeometry(anchoC * 1.16, altoC * 1.12),
+        new THREE.MeshBasicMaterial({ map: TEXSOMBRA, transparent: true, opacity: .55, depthWrite: false }));
+      sombra.rotation.x = -Math.PI / 2;
+      sombra.position.set(-0.05, -0.007, 0.055);
+      g.add(sombra);
+      g.userData = { i, d, malla };
+      escena.add(g);
+      cartas.push(g);
+    }
+    repartir(true);
+    window.__cartas = cartas; window.__cam = camara;
+    window.__listo = true;
+    window.__estado = () => ({ cartas: cartas.length, hover, repartiendo: +repartiendo.toFixed(2),
+      fps: fpsMedidos, escala: innerWidth < 760 ? 'movil' : 'escritorio' });
+  }
+
+  /* posiciones de la mano repartida: arco sobre la mesa, más estrecho en móvil */
+  const POS = [];
+  function calcular() {
+    const n = MAZO.length, centro = (n - 1) / 2;
+    const fx = innerWidth < 760 ? 0.42 : 1;
+    const fz = innerWidth < 760 ? 0.62 : 1;
+    POS.length = 0;
+    for (let i = 0; i < n; i++) {
+      const u = (i - centro) / centro;               // -1..1
+      const x = u * 2.46 * fx;
+      const z = 0.30 - Math.pow(Math.abs(u), 1.8) * 0.62 * fz;
+      const ry = u * 0.19 * (innerWidth < 760 ? .7 : 1);
+      const rz = -u * 0.040 * fx;
+      POS.push({ x, z, ry, rz });
+    }
+  }
+  calcular();
+
+  function repartir(seco) {
+    inicioReparto = performance.now();
+    repartiendo = seco ? 0.0001 : 0;
+    cartas.forEach((g, i) => {
+      const p = POS[i];
+      if (seco) {
+        g.position.set(p.x, 0.008 + i * 0.0016, p.z);
+        g.rotation.set(0, p.ry, p.rz);
+        g.userData.estado = 1;
+      } else {
+        g.userData.estado = 0;
+        g.position.set(0.2 * (Math.random() - .5), 0.9, 2.6);
+        g.rotation.set(-0.9, (Math.random() - .5) * 1.2, (Math.random() - .5) * .8);
+      }
+    });
+    if (seco) repartiendo = 1;
+  }
+  document.getElementById('repartir').addEventListener('click', e => { e.stopPropagation(); repartir(false); });
+
+  /* ---------- puntero ---------- */
+  const rastro = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const fichaEl = document.getElementById('ficha');
+  function apuntar(ev) {
+    const r = lienzo.getBoundingClientRect();
+    ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+    rastro.setFromCamera(ndc, camara);
+    const hit = rastro.intersectObjects(cartas.map(c => c.userData.malla), false);
+    const idx = hit.length ? cartas.findIndex(c => c.userData.malla === hit[0].object) : -1;
+    if (idx !== hover) {
+      hover = idx;
+      if (idx < 0) fichaEl.classList.remove('on');
+      else {
+        const d = MAZO[idx];
+        document.getElementById('fNom').textContent = d.nombre;
+        document.getElementById('fMeta').textContent = `${d.etiqueta} · PV ${d.pv} · ${d.rareza}`;
+        fichaEl.classList.add('on');
+      }
+    }
+  }
+  lienzo.addEventListener('pointermove', ev => {
+    apuntar(ev);
+    if (hover >= 0) { fichaEl.style.left = ev.clientX + 'px'; fichaEl.style.top = ev.clientY + 'px'; }
+    lienzo.style.cursor = hover >= 0 ? 'pointer' : 'default';
+  });
+  lienzo.addEventListener('pointerleave', () => { hover = -1; fichaEl.classList.remove('on'); });
+  lienzo.addEventListener('pointerup', ev => {
+    apuntar(ev);
+    if (hover >= 0) {
+      const d = MAZO[hover];
+      if (d.ext) window.open(d.url, '_blank', 'noopener'); else location.href = d.url;
+    }
+  });
+  addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key)) { const d = MAZO[+e.key - 1]; if (d.ext) window.open(d.url, '_blank', 'noopener'); else location.href = d.url; } });
+
+  /* ---------- resize ---------- */
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  function medir() {
+    renderer.setPixelRatio(innerWidth < 760 ? Math.min(dpr, 1.6) : dpr);
+    renderer.setSize(innerWidth, innerHeight, false);
+    camara.aspect = innerWidth / innerHeight;
+    /* en móvil, más atrás y más alta para que la mano quepa */
+    if (innerWidth < 760) { camara.position.set(0, 11.4, 8.3); }
+    else { camara.position.set(0, 5.7, 4.15); }
+    camara.lookAt(0, 0, 0.35);
+    camara.updateProjectionMatrix();
+    calcular();
+  }
+  addEventListener('resize', medir); medir();
+
+  /* ---------- bucle ---------- */
+  let t0 = performance.now(), frames = 0, fpsMedidos = 0, ultimoFps = t0;
+  const ease = t => 1 - Math.pow(1 - t, 4);
+
+  function bucle(ahora) {
+    const dt = Math.min((ahora - t0) / 1000, .05); t0 = ahora;
+    frames++;
+    if (ahora - ultimoFps > 900) { fpsMedidos = Math.round(frames * 1000 / (ahora - ultimoFps)); frames = 0; ultimoFps = ahora; }
+    const t = ahora / 1000;
+
+    /* reparto escalonado */
+    if (repartiendo < 1) {
+      repartiendo = Math.min(1, (ahora - inicioReparto) / (1500 + cartas.length * 170));
+    }
+    cartas.forEach((g, i) => {
+      const p = POS[i];
+      if (g.userData.estado === 0) {
+        const retardo = i * 0.052;
+        const q = Math.min(1, Math.max(0, (repartiendo - retardo) / (1 - retardo * .8)));
+        const e = ease(q);
+        g.position.x = (0.2 * (i % 3 - 1)) * (1 - e) + p.x * e;
+        g.position.z = (2.6) * (1 - e) + p.z * e;
+        /* pequeño salto al caer */
+        g.position.y = 0.008 + i * 0.0016 + Math.sin(q * Math.PI) * 0.55 + (1 - e) * 0.35;
+        g.rotation.y = (1 - e) * (-0.9 + i * .2) + p.ry * e;
+        g.rotation.z = (1 - e) * .5 + p.rz * e;
+        g.rotation.x = (1 - e) * -1.1;
+        if (q >= 1) g.userData.estado = 1;
+      } else {
+        const esH = i === hover;
+        const k = Math.min(1, dt * 9);
+        const ty = 0.008 + i * 0.0016 + (esH ? 0.42 : 0) + (reducido ? 0 : Math.sin(t * 1.2 + i) * 0.004);
+        const rx = esH ? (innerWidth < 760 ? -0.30 : -0.42) : 0;
+        const sc = esH ? (innerWidth < 760 ? 1.45 : 1.06) : 1;
+        g.position.y += (ty - g.position.y) * k;
+        g.position.z += ((p.z - (esH ? 0.22 : 0)) - g.position.z) * k;
+        g.position.x += (p.x - g.position.x) * k;
+        g.rotation.x += (rx - g.rotation.x) * k;
+        g.rotation.y += (p.ry - g.rotation.y) * k;
+        g.rotation.z += ((esH ? 0 : p.rz) - g.rotation.z) * k;
+        g.scale.x += (sc - g.scale.x) * k; g.scale.y += (sc - g.scale.y) * k; g.scale.z += (sc - g.scale.z) * k;
+      }
+    });
+
+    /* lámpara respira */
+    lampara.intensity = 320 + Math.sin(t * .8) * 12;
+
+    renderer.render(escena, camara);
+    requestAnimationFrame(bucle);
+  }
+
+  montar().then(() => requestAnimationFrame(bucle)).catch(e => { console.error(e); aviso('La escena no arrancó.'); });
+})();
+</script>
+</body>
+</html>

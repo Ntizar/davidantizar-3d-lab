@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>03 · La galería — davidantizar.com</title>
+<meta name="description" content="Propuesta 03: un pasillo de siete marcos dorados. Cada carta es una puerta de davidantizar.com.">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--oro:#E0B25C;--oro-claro:#F3D992;--marfil:#F7F3EA;--negro:#05070A}
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{margin:0;background:var(--negro);color:var(--marfil);overflow-x:hidden;
+    font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;
+    height:calc(var(--alto,900vh))}
+  #lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  .atmosfera{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(70% 55% at 50% 45%,rgba(224,178,92,.05),rgba(0,0,0,0) 70%),
+      linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 58%,rgba(0,0,0,.86) 100%)}
+  .grano{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;padding:clamp(18px,3vw,42px);
+    display:flex;flex-direction:column;justify-content:space-between}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .marca{font-size:clamp(11px,.82vw,13px);letter-spacing:.34em;text-transform:uppercase;color:var(--oro);font-weight:600}
+  .marca small{display:block;margin-top:7px;letter-spacing:.22em;color:rgba(247,243,234,.44);font-weight:400;font-size:.86em}
+  .cuenta{font-size:11px;letter-spacing:.26em;color:rgba(247,243,234,.55);text-transform:uppercase}
+  .cuenta b{color:var(--oro-claro);font-size:1.6em;letter-spacing:.04em;font-weight:600}
+
+  /* carril de progreso */
+  .carril{position:fixed;right:clamp(12px,2vw,26px);top:50%;transform:translateY(-50%);
+    z-index:4;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .carril i{width:2px;height:26px;background:rgba(247,243,234,.16);border-radius:2px;transition:background .3s,height .3s}
+  .carril i.on{background:var(--oro);box-shadow:0 0 10px rgba(224,178,92,.8);height:38px}
+
+  /* texto por estación */
+  .estaciones{position:fixed;inset:0;z-index:3;pointer-events:none;
+    display:grid;place-items:end start;padding:clamp(20px,3.4vw,46px);padding-bottom:clamp(28px,5vh,64px)}
+  .est{grid-area:1/1;max-width:min(46ch,44vw);opacity:0;visibility:hidden;transform:translateY(18px);
+    transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .est.on{opacity:1;visibility:visible;transform:none}
+  .kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--oro);margin-bottom:14px;
+    display:flex;align-items:center;gap:10px}
+  .kicker::before{content:"";width:26px;height:1px;background:var(--oro);display:block}
+  .est h2{margin:0;font-weight:600;line-height:.98;letter-spacing:-.03em;font-size:clamp(30px,4.4vw,62px);text-wrap:balance}
+  .est h2 em{font-style:normal;color:var(--oro-claro)}
+  .est p{margin:.9em 0 0;color:rgba(247,243,234,.66);font-size:clamp(13px,1.02vw,16px);line-height:1.55;max-width:36ch}
+  .est .dato{margin-top:14px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(224,178,92,.85)}
+  .est a.abrir{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;margin-top:20px;
+    color:#241a05;background:linear-gradient(160deg,#fbe7a8,#E0B25C 48%,#b08a38);
+    padding:12px 22px;border-radius:999px;text-decoration:none;font-size:12px;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;box-shadow:0 14px 34px rgba(224,178,92,.26)}
+  .est a.abrir svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+  .pista{position:fixed;left:50%;bottom:clamp(22px,4vh,46px);transform:translateX(-50%);z-index:4;
+    font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(247,243,234,.5);
+    display:flex;flex-direction:column;align-items:center;gap:9px;transition:opacity .4s}
+  .pista i{display:block;width:1px;height:32px;background:linear-gradient(180deg,var(--oro),transparent)}
+  .aviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;max-width:340px;
+    background:rgba(10,11,15,.96);border:1px solid rgba(224,178,92,.4);border-radius:14px;padding:22px;
+    font-size:14px;line-height:1.5;text-align:center;display:none}
+  .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:760px){
+    .est{max-width:min(30ch,86vw)}
+    .carril{display:none}
+    .est a.abrir{padding:11px 18px}
+  }
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Pasillo de siete marcos dorados"></canvas>
+<div class="atmosfera"></div><div class="grano"></div>
+
+<div class="hud">
+  <div class="cab">
+    <div class="marca">Ntizar<small>davidantizar.com</small></div>
+    <div class="cuenta">Sala <b id="sala">01</b> / 07</div>
+  </div>
+  <div></div>
+</div>
+
+<div class="estaciones" id="estaciones"></div>
+<div class="carril" id="carril"></div>
+<div class="pista" id="pista"><i></i>Desliza para recorrer</div>
+<div class="aviso" id="aviso"></div>
+<nav class="solo-lectores" aria-label="Puertas del sitio"><ul id="lectores"></ul></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/datos.js"></script>
+<script src="../shared/carta.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MAZO = window.MAZO;
+  const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
+  if (!window.THREE) { aviso('No se pudo cargar three.js. Las puertas siguen accesibles como enlaces.'); return; }
+  document.getElementById('lectores').innerHTML =
+    MAZO.map(d => `<li><a href="${d.url}"${d.ext?' target="_blank" rel="noopener"':''}>${d.nombre}</a></li>`).join('');
+
+  const lienzo = document.getElementById('lienzo');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true }); }
+  catch (e) { aviso('Sin WebGL en este navegador.'); return; }
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+
+  /* ---------- texto: intro + 7 estaciones + cierre ---------- */
+  const INTRO = { k: 'Serie 01 — siete cartas', h: 'Siete marcos.<br>Un <em>solo sitio</em>.',
+    p: 'Un pasillo con seis metros de aire y siete puertas colgadas. Desliza y recórrelo.', d: '' };
+  const FIN = { k: 'Fin del recorrido', h: 'Todo está<br>a un <em>clic</em>.',
+    p: 'Siete puertas, siete sitios reales. Ninguna es una promesa: todas abren.', d: 'davidantizar.com' };
+
+  const bloques = [INTRO].concat(MAZO.map((d, i) => ({
+    k: `Puerta ${String(i + 1).padStart(2, '0')} — ${d.etiqueta}`,
+    h: d.nombre.replace('El poni de Von der Leyen', 'El poni de<br>Von der Leyen'),
+    p: d.flavor, d: `${d.rasgo} · PV ${d.pv} · ${d.rareza}`, url: d.url, ext: d.ext, nombre: d.nombre
+  }))).concat([FIN]);
+
+  const contEst = document.getElementById('estaciones');
+  contEst.innerHTML = bloques.map((b, i) => `
+    <article class="est" data-i="${i}">
+      <div class="kicker">${b.k}</div>
+      <h2>${b.h}</h2>
+      <p>${b.p}</p>
+      ${b.d ? `<div class="dato">${b.d}</div>` : ''}
+      ${b.url ? `<a class="abrir" href="${b.url}"${b.ext ? ' target="_blank" rel="noopener"' : ''}>Abrir ${b.nombre} <svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>` : ''}
+    </article>`).join('');
+  const EST = [...contEst.children];
+
+  const carril = document.getElementById('carril');
+  carril.innerHTML = MAZO.map(() => '<i></i>').join('');
+  const PUNTOS = [...carril.children];
+
+  /* ---------- escena ---------- */
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color('#04060a');
+  escena.fog = new THREE.FogExp2('#04060a', 0.052);
+  const camara = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200);
+
+  escena.add(new THREE.HemisphereLight('#ffe9c8', '#05060a', 0.28));
+  const frontal = new THREE.DirectionalLight('#fff0d0', 0.55);
+  frontal.position.set(0, 4, 6); escena.add(frontal);
+
+  /* suelo y techo */
+  const matSuelo = new THREE.MeshStandardMaterial({ color: '#0a0c11', metalness: .92, roughness: .22, envMapIntensity: .8 });
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(14, 90), matSuelo);
+  suelo.rotation.x = -Math.PI / 2; suelo.position.set(0, -1.62, -34); suelo.receiveShadow = true;
+  escena.add(suelo);
+  const techo = new THREE.Mesh(new THREE.PlaneGeometry(14, 90), new THREE.MeshStandardMaterial({ color: '#070809', roughness: .95 }));
+  techo.rotation.x = Math.PI / 2; techo.position.set(0, 4.6, -34); escena.add(techo);
+
+  /* paredes con lamas */
+  function pared(x) {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.PlaneGeometry(90, 7),
+      new THREE.MeshStandardMaterial({ color: '#0b0d12', roughness: .88, metalness: .15 }));
+    base.rotation.y = x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    base.position.set(x, 1.5, -34);
+    g.add(base);
+    const lama = new THREE.BoxGeometry(0.06, 6.2, 0.10);
+    const matLama = new THREE.MeshStandardMaterial({ color: '#12151c', roughness: .7, metalness: .35 });
+    for (let z = 2; z > -70; z -= 0.9) {
+      const m = new THREE.Mesh(lama, matLama);
+      m.position.set(x + (x > 0 ? -0.06 : 0.06), 1.4, z);
+      g.add(m);
+    }
+    return g;
+  }
+  escena.add(pared(-4.6), pared(4.6));
+
+  /* junta de luz en el techo */
+  const matJunta = new THREE.MeshBasicMaterial({ color: '#FFE7B4', transparent: true, opacity: .55 });
+  for (let z = 1; z > -60; z -= 4.5) {
+    const j = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 3.4), matJunta);
+    j.rotation.x = Math.PI / 2; j.position.set(0, 4.58, z); escena.add(j);
+    const l = new THREE.PointLight('#FFE0A8', 9, 12, 2); l.position.set(0, 4.2, z); escena.add(l);
+  }
+
+  /* ---------- marcos ---------- */
+  const carts = [];
+  const Z0 = -3.2, PASO = 3.5;
+  const anchoC = 1.42, altoC = anchoC * (CARTA.H / CARTA.W);
+
+  async function montar() {
+    escena.environment = CARTA.entorno(renderer, '#8A6A3E');
+    const oro = new THREE.MeshPhysicalMaterial({ color: '#D8B264', metalness: 1.0, roughness: .26, envMapIntensity: 1.25 });
+    const oroOsc = new THREE.MeshPhysicalMaterial({ color: '#8a6a26', metalness: 1.0, roughness: .38, envMapIntensity: 1.0 });
+    const geoCarta = new THREE.BoxGeometry(anchoC, altoC, 0.02);
+    const geoReflejo = new THREE.PlaneGeometry(anchoC, altoC);
+
+    for (let i = 0; i < MAZO.length; i++) {
+      const d = MAZO[i];
+      const lado = i % 2 === 0 ? -1 : 1;      // alterna pared
+      const z = Z0 - i * PASO;
+      const Y = 0.62;
+
+      const grupo = new THREE.Group();
+      grupo.userData = { i, d };
+      const cerca = innerWidth < 760 ? 2.30 : 3.42;
+      grupo.position.set(lado * cerca, Y, z);
+      grupo.rotation.y = lado * -Math.PI / 2 + lado * 0.14;
+
+      /* marco: cuatro barras doradas */
+      const grosor = 0.10, anchoM = 0.13;
+      const barraH = new THREE.BoxGeometry(anchoC + anchoM * 2, anchoM, grosor);
+      const barraV = new THREE.BoxGeometry(anchoM, altoC + anchoM * 2, grosor);
+      const arriba = new THREE.Mesh(barraH, oro); arriba.position.y = altoC / 2 + anchoM / 2;
+      const abajo = new THREE.Mesh(barraH, oro); abajo.position.y = -altoC / 2 - anchoM / 2;
+      const izq = new THREE.Mesh(barraV, oroOsc); izq.position.x = -anchoC / 2 - anchoM / 2;
+      const der = new THREE.Mesh(barraV, oroOsc); der.position.x = anchoC / 2 + anchoM / 2;
+      [arriba, abajo, izq, der].forEach(b => { b.castShadow = true; grupo.add(b); });
+
+      /* paspartú oscuro */
+      const pas = new THREE.Mesh(new THREE.PlaneGeometry(anchoC + 0.06, altoC + 0.06),
+        new THREE.MeshStandardMaterial({ color: '#080a0e', roughness: .9 }));
+      pas.position.z = -0.006; grupo.add(pas);
+
+      /* la carta */
+      const tex = await CARTA.textura(d, i, MAZO.length);
+      const mat = new THREE.MeshPhysicalMaterial({
+        map: tex, roughness: .42, metalness: .1, clearcoat: .5, clearcoatRoughness: .35, envMapIntensity: .9
+      });
+      const carta = new THREE.Mesh(geoCarta, mat);
+      carta.castShadow = true;
+      grupo.add(carta);
+
+      /* foco cenital sobre el marco */
+      const cono = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.0, 26, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#FFE2A6', transparent: true, opacity: .085,
+          blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
+      cono.position.set(0, 2.0, 0.42); cono.rotation.x = Math.PI; grupo.add(cono);
+      const luz = new THREE.PointLight('#FFDCA0', 14, 7.5, 2);
+      luz.position.set(0, 1.55, 1.0); grupo.add(luz);
+
+      /* charco de luz en el suelo, no un reflejo falso */
+      const charco = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 4.2),
+        new THREE.MeshBasicMaterial({ map: CARTA.glow(256), color: '#FFD79A', transparent: true,
+          opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false }));
+      charco.rotation.x = -Math.PI / 2;
+      charco.position.set(lado * 2.9, -1.605, z);
+      escena.add(charco);
+
+      escena.add(grupo);
+      carts.push({ grupo, carta, luz, mat, d, i, z, lado, tex });
+    }
+
+    /* polvo */
+    const n = 500, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - .5) * 8;
+      pos[i * 3 + 1] = Math.random() * 5.4 - 1.4;
+      pos[i * 3 + 2] = -Math.random() * 46;
+    }
+    const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    escena.add(new THREE.Points(gp, new THREE.PointsMaterial({
+      size: .035, map: CARTA.glow(64), transparent: true, opacity: .5, depthWrite: false,
+      blending: THREE.AdditiveBlending, color: '#FFE7B8'
+    })));
+
+    document.documentElement.style.setProperty('--alto', (bloques.length * 78) + 'vh');
+    medir();
+    window.__listo = true;
+    window.__estado = () => ({ estaciones: EST.length, marcos: carts.length, progreso: +p.toFixed(3),
+      camaraZ: +camara.position.z.toFixed(2), fps: fpsMedidos, visible: EST.findIndex(e => e.classList.contains('on')) });
+  }
+
+  /* ---------- scroll ---------- */
+  let p = 0, pSuave = 0;
+  function leerScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  }
+  addEventListener('scroll', leerScroll, { passive: true });
+
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { scrollBy({ top: innerHeight * .8, behavior: 'smooth' }); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { scrollBy({ top: -innerHeight * .8, behavior: 'smooth' }); }
+  });
+
+  /* ---------- resize ---------- */
+  let dpr = Math.min(devicePixelRatio || 1, 2);
+  function medir() {
+    const movil = innerWidth < 760;
+    renderer.setPixelRatio(movil ? Math.min(dpr, 1.5) : dpr);
+    renderer.setSize(innerWidth, innerHeight, false);
+    camara.aspect = innerWidth / innerHeight;
+    camara.updateProjectionMatrix();
+  }
+  addEventListener('resize', medir);
+
+  /* ---------- puntero ---------- */
+  const rastro = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let hover = -1;
+  addEventListener('pointermove', ev => {
+    ndc.x = (ev.clientX / innerWidth) * 2 - 1;
+    ndc.y = -(ev.clientY / innerHeight) * 2 + 1;
+    rastro.setFromCamera(ndc, camara);
+    const hit = rastro.intersectObjects(carts.map(c => c.carta), false);
+    hover = hit.length ? carts.findIndex(c => c.carta === hit[0].object) : -1;
+    lienzo.style.cursor = hit.length ? 'pointer' : 'default';
+  });
+  addEventListener('click', ev => {
+    if (ev.target.closest('a')) return;
+    ndc.x = (ev.clientX / innerWidth) * 2 - 1;
+    ndc.y = -(ev.clientY / innerHeight) * 2 + 1;
+    rastro.setFromCamera(ndc, camara);
+    const hit = rastro.intersectObjects(carts.map(c => c.carta), false);
+    if (!hit.length) return;
+    const idx = carts.findIndex(c => c.carta === hit[0].object);
+    if (idx >= 0) {
+      const d = MAZO[idx];
+      if (d.ext) window.open(d.url, '_blank', 'noopener'); else location.href = d.url;
+    }
+  });
+
+  let t0 = performance.now(), frames = 0, fpsMedidos = 0, ultimoFps = t0;
+
+  function bucle(ahora) {
+    const dt = Math.min((ahora - t0) / 1000, .05); t0 = ahora;
+    frames++;
+    if (ahora - ultimoFps > 900) { fpsMedidos = Math.round(frames * 1000 / (ahora - ultimoFps)); frames = 0; ultimoFps = ahora; }
+
+    pSuave += (p - pSuave) * Math.min(1, dt * 4.2);
+    const REC = (MAZO.length + 1) * PASO * 0.86;
+    camara.position.set(Math.sin(pSuave * Math.PI * 1.4) * 0.22, 0.32 + Math.sin(pSuave * 3.1) * 0.05, 1.6 - pSuave * REC);
+    camara.lookAt(camara.position.x * .4, 0.42, camara.position.z - 6);
+
+    /* cada carta respira y se ilumina al pasar cerca */
+    carts.forEach((c, i) => {
+      const cerca = Math.max(0, 1 - Math.abs(camara.position.z - c.z) / 5.2);
+      c.luz.intensity = 9 + cerca * 16;
+      c.mat.emissiveIntensity = 0;
+      c.grupo.position.y = 0.62 + cerca * 0.05;
+      c.grupo.rotation.z = cerca * 0.006 * (i % 2 ? -1 : 1);
+    });
+
+    /* estaciones: índice por progreso */
+    const n = bloques.length;
+    const idxF = pSuave * (n - 1);
+    EST.forEach((el, i) => {
+      const d = Math.abs(idxF - i);
+      const on = d < 0.55;
+      el.classList.toggle('on', on);
+      el.style.pointerEvents = on ? 'auto' : 'none';
+    });
+    const sala = Math.min(MAZO.length, Math.max(1, Math.round(idxF)));
+    document.getElementById('sala').textContent = String(sala).padStart(2, '0');
+    PUNTOS.forEach((el, i) => el.classList.toggle('on', i === Math.min(MAZO.length - 1, Math.max(0, Math.round((pSuave * n) - 1)))));
+    document.getElementById('pista').style.opacity = pSuave < .02 ? '1' : '0';
+
+    renderer.render(escena, camara);
+    requestAnimationFrame(bucle);
+  }
+
+  leerScroll();
+  montar().then(() => { leerScroll(); requestAnimationFrame(bucle); })
+    .catch(e => { console.error(e); aviso('La escena no arrancó.'); });
+})();
+</script>
+</body>
+</html>

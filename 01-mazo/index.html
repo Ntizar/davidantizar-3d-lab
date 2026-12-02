@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>01 · El mazo — davidantizar.com</title>
+<meta name="description" content="Propuesta 01: las siete puertas de davidantizar.com como un mazo de cartas de colección en 3D.">
+<style>
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-600.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{
+    --oro:#E0B25C; --oro-claro:#F3D992; --marfil:#F7F3EA; --humo:#B9B2A2;
+    --negro:#05070A; --panel:#0b0d12;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--negro);color:var(--marfil);
+    font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;overflow:hidden}
+  #lienzo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #lienzo.arrastrando{cursor:grabbing}
+
+  /* atmósfera */
+  .atmosfera{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(60% 45% at 50% 42%, rgba(224,178,92,.13) 0%, rgba(224,178,92,0) 62%),
+      radial-gradient(90% 60% at 50% 108%, rgba(120,86,32,.20) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,.78) 100%)}
+  .grano{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.055;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* HUD */
+  .hud{position:fixed;inset:0;z-index:3;pointer-events:none;
+    padding:clamp(20px,3.4vw,46px);display:grid;grid-template-rows:auto 1fr auto}
+  .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .marca{font-size:clamp(11px,.82vw,13px);letter-spacing:.34em;text-transform:uppercase;
+    color:var(--oro);font-weight:600}
+  .marca small{display:block;margin-top:7px;letter-spacing:.22em;color:rgba(247,243,234,.44);font-weight:400;font-size:.86em}
+  .contador{text-align:right;font-size:clamp(11px,.82vw,13px);letter-spacing:.24em;color:rgba(247,243,234,.5);
+    display:flex;align-items:center;gap:12px}
+  .contador b{color:var(--oro-claro);font-weight:600;font-size:1.5em;letter-spacing:.06em}
+  .barra{width:clamp(46px,5vw,74px);height:1px;background:linear-gradient(90deg,rgba(224,178,92,0),var(--oro))}
+
+  .pie{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  h1{margin:0;font-weight:600;line-height:.98;letter-spacing:-.025em;
+    font-size:clamp(30px,4.6vw,68px);max-width:16ch;
+    text-wrap:balance}
+  h1 em{font-style:normal;color:var(--oro-claro)}
+  .sub{margin:.85em 0 0;max-width:38ch;color:rgba(247,243,234,.62);font-size:clamp(13px,1.02vw,16px);line-height:1.5}
+  .pista{display:flex;align-items:center;gap:12px;color:rgba(247,243,234,.5);
+    font-size:clamp(10px,.78vw,12px);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
+  .pista svg{width:26px;height:26px;stroke:var(--oro);fill:none;stroke-width:1.4;opacity:.9}
+  .pista .latido{animation:latir 2.6s ease-in-out infinite}
+  @keyframes latir{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+  /* ficha del hover, DOM para que se lea y se copie */
+  .ficha{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transform:translate(-50%,-124%);
+    transition:opacity .18s ease;
+    background:linear-gradient(165deg,rgba(20,22,28,.96),rgba(9,10,14,.96));
+    border:1px solid rgba(224,178,92,.42);border-radius:12px;
+    padding:12px 16px 13px;min-width:200px;max-width:290px;
+    box-shadow:0 22px 46px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07)}
+  .ficha.on{opacity:1}
+  .ficha .f-nom{font-size:15px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .ficha .f-nom i{width:6px;height:6px;border-radius:50%;background:var(--oro);box-shadow:0 0 10px var(--oro);font-style:normal}
+  .ficha .f-meta{margin-top:6px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(224,178,92,.85)}
+  .ficha .f-url{margin-top:8px;font-size:11.5px;color:rgba(247,243,234,.5);word-break:break-all}
+
+  .aviso{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;max-width:340px;
+    background:rgba(10,11,15,.95);border:1px solid rgba(224,178,92,.4);border-radius:14px;padding:22px;
+    font-size:14px;line-height:1.5;text-align:center;display:none}
+  .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:760px){
+    .hud{padding:18px 16px 20px}
+    .contador .barra{display:none}
+    .pie{gap:12px;flex-direction:column;align-items:flex-start}
+    .pista{font-size:10px;letter-spacing:.18em}
+    h1{max-width:14ch}
+  }
+  @media (prefers-reduced-motion:reduce){ .pista .latido{animation:none} }
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Mazo tridimensional de siete cartas"></canvas>
+<div class="atmosfera"></div><div class="grano"></div>
+
+<header class="hud">
+  <div class="cab">
+    <div class="marca">Ntizar<small>davidantizar.com</small></div>
+    <div class="contador"><span>MAZO</span><b id="cue">07</b><span>/07</span><i class="barra"></i></div>
+  </div>
+
+  <div class="pie">
+    <div>
+      <h1>Siete cartas,<br>un <em>solo sitio</em></h1>
+      <p class="sub" id="sub">Arrastra para girar el mazo. Toca una carta y se abre su puerta.</p>
+    </div>
+    <div class="pista"><svg class="latido" viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>Arrastra · toca</div>
+  </div>
+</header>
+
+<div class="ficha" id="ficha" aria-hidden="true">
+  <div class="f-nom"><i></i><span id="fNom"></span></div>
+  <div class="f-meta" id="fMeta"></div>
+  <div class="f-url" id="fUrl"></div>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<nav class="solo-lectores" aria-label="Puertas del sitio"><ul id="lectores"></ul></nav>
+<noscript><div style="position:fixed;inset:0;z-index:20;background:#05070A;padding:32px;overflow:auto">
+  <h2 style="color:#E0B25C;font-family:system-ui">Siete cartas, un solo sitio</h2>
+  <ul id="sinjs" style="line-height:2;color:#F7F3EA;font-family:system-ui"></ul>
+</div></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../shared/datos.js"></script>
+<script src="../shared/carta.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MAZO = window.MAZO, COPY = window.COPY;
+  const NAV = MAZO.map(d => `<li><a href="${d.url}"${d.ext?' target="_blank" rel="noopener"':''}>${d.nombre}</a></li>`).join('');
+  document.getElementById('lectores').innerHTML = NAV;
+  const sinjs = document.getElementById('sinjs'); if (sinjs) sinjs.innerHTML = NAV;
+
+  const aviso = (t) => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
+  if (!window.THREE) { aviso('No se pudo cargar three.js. Abajo tienes las siete puertas como enlaces.'); return; }
+
+  const lienzo = document.getElementById('lienzo');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (e) { aviso('Este navegador no tiene WebGL. Las siete puertas siguen siendo enlaces.'); return; }
+
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color('#05070A');
+  escena.fog = new THREE.FogExp2('#05070A', 0.055);
+
+  const camara = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+  camara.position.set(0, 0.15, 7.4);
+
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- luces ---------- */
+  escena.add(new THREE.HemisphereLight('#ffe9c4', '#0a0b10', 0.55));
+  const key = new THREE.DirectionalLight('#fff3d6', 2.1); key.position.set(2.4, 3.6, 4.2); escena.add(key);
+  const rim = new THREE.DirectionalLight('#8fb6ff', 1.15); rim.position.set(-3.6, 1.2, -3.2); escena.add(rim);
+  const warm = new THREE.PointLight('#E0B25C', 22, 22, 2); warm.position.set(0, -1.4, 3.2); escena.add(warm);
+
+  /* ---------- grupo del mazo ---------- */
+  const mazo = new THREE.Group();
+  mazo.position.y = -0.12;
+  escena.add(mazo);
+
+  const anchoC = 1.62, altoC = anchoC * (CARTA.H / CARTA.W); // 1024×1432
+  let cartas = [], hover = -1, activa = -1;
+
+  /* dorso procedural */
+  function texturaDorso() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 716;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 512, 716);
+    gr.addColorStop(0, '#1a1508'); gr.addColorStop(.5, '#0b0c10'); gr.addColorStop(1, '#161208');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 716);
+    g.strokeStyle = 'rgba(224,178,92,.55)'; g.lineWidth = 6;
+    g.strokeRect(18, 18, 476, 680);
+    g.strokeStyle = 'rgba(224,178,92,.22)'; g.lineWidth = 1.5;
+    g.strokeRect(34, 34, 444, 648);
+    g.translate(256, 358);
+    for (let i = 0; i < 4; i++) {
+      g.beginPath(); g.arc(0, 0, 60 + i * 46, 0, Math.PI * 2);
+      g.strokeStyle = `rgba(224,178,92,${0.34 - i * 0.06})`; g.lineWidth = 2; g.stroke();
+    }
+    g.fillStyle = '#E0B25C'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 30px "Space Grotesk", system-ui, sans-serif';
+    g.letterSpacing = '6px'; g.fillText('NTIZAR', 0, 0);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+
+  async function montar() {
+    const [env, dorso] = [CARTA.entorno(renderer, '#8A6A3E'), texturaDorso()];
+    escena.environment = env;
+
+    const geo = new THREE.BoxGeometry(anchoC, altoC, 0.016);
+    const canto = new THREE.MeshPhysicalMaterial({ color: '#C9A55C', metalness: 0.95, roughness: 0.28, envMapIntensity: 1.1 });
+    const trasera = new THREE.MeshPhysicalMaterial({ map: dorso, metalness: 0.5, roughness: 0.42, envMapIntensity: 0.8 });
+
+    for (let i = 0; i < MAZO.length; i++) {
+      const d = MAZO[i];
+      const tex = await CARTA.textura(d, i, MAZO.length);
+      const frente = new THREE.MeshPhysicalMaterial({
+        map: tex, roughness: 0.44, metalness: 0.12,
+        clearcoat: 0.55, clearcoatRoughness: 0.35, envMapIntensity: 0.9
+      });
+      const malla = new THREE.Mesh(geo, [canto, canto, canto, canto, frente, trasera]);
+      malla.userData = { i, d };
+      malla.castShadow = true;
+      const g = new THREE.Group();
+      g.add(malla);
+      g.userData = { i, d, t: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 } };
+      mazo.add(g);
+      cartas.push(g);
+    }
+    colocar(0, true);
+    window.__listo = true;
+    window.__estado = () => ({
+      cartas: cartas.length,
+      hover, activa,
+      giro: +mazo.rotation.y.toFixed(3),
+      fps: fpsMedidos,
+      ancho: innerWidth, alto: innerHeight
+    });
+  }
+
+  /* reparto en abanico */
+  const R = 6.6, SEP = 0.215;
+  function colocar(t, seco) {
+    const n = cartas.length;
+    const centro = (n - 1) / 2;
+    cartas.forEach((g, i) => {
+      const a = (i - centro) * (SEP / R) * 1.0;   // ángulo dentro del arco
+      const aT = a * 1.0;
+      const x = Math.sin(aT) * R + (i - centro) * 0.012;
+      const y = (Math.cos(aT) - 1) * R * 0.62;
+      const z = (i - centro) * 0.021;
+      const rz = -aT * 1.35;
+      const ry = aT * 0.55;
+      g.userData.t.x = x; g.userData.t.y = y + 0.30; g.userData.t.z = z;
+      g.userData.t.rz = rz; g.userData.t.ry = ry;
+      if (seco) { g.position.set(x, y + 0.30, z); g.rotation.set(0, ry, rz); }
+    });
+  }
+
+  /* ---------- partículas de polvo dorado ---------- */
+  let particulas;
+  (function polvo() {
+    const n = 420, pos = new Float32Array(n * 3), vel = [];
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 16;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 9 - 2;
+      vel.push(0.0018 + Math.random() * 0.004);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({
+      size: 0.045, map: CARTA.glow(64), transparent: true, opacity: 0.85,
+      depthWrite: false, blending: THREE.AdditiveBlending, color: '#F3D992'
+    });
+    particulas = new THREE.Points(geo, mat);
+    particulas.userData.vel = vel;
+    escena.add(particulas);
+  })();
+
+  /* halo de fondo */
+  (function halo() {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: CARTA.glow(512), color: '#E0B25C', transparent: true, opacity: 0.30,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    s.scale.set(11, 7.4, 1); s.position.set(0, 0.2, -4.4);
+    escena.add(s);
+  })();
+
+  /* ---------- interacción ---------- */
+  const rastro = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let arrastrando = false, x0 = 0, giroV = 0, giroObjetivo = 0, ultimoX = 0, movido = 0;
+
+  function aNDC(ev) {
+    const r = lienzo.getBoundingClientRect();
+    ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+  }
+  function apuntar() {
+    rastro.setFromCamera(ndc, camara);
+    const impactos = rastro.intersectObjects(cartas.map(g => g.children[0]), false);
+    let idx = -1;
+    if (impactos.length) {
+      let o = impactos[0].object;
+      while (o && o.userData.i === undefined) o = o.parent;
+      if (o) idx = o.userData.i;
+    }
+    if (idx !== hover) {
+      hover = idx;
+      ficha(hover >= 0 ? MAZO[hover] : null);
+    }
+  }
+
+  const fichaEl = document.getElementById('ficha');
+  function ficha(d) {
+    if (!d) { fichaEl.classList.remove('on'); return; }
+    document.getElementById('fNom').textContent = d.nombre;
+    document.getElementById('fMeta').textContent = `${d.etiqueta} · ${d.rasgo} · PV ${d.pv}`;
+    document.getElementById('fUrl').textContent = d.url.replace(/^mailto:/, '');
+    fichaEl.classList.add('on');
+  }
+
+  function abrir(i) {
+    const d = MAZO[i]; if (!d) return;
+    activa = i;
+    if (d.ext) window.open(d.url, '_blank', 'noopener');
+    else location.href = d.url;
+  }
+
+  lienzo.addEventListener('pointerdown', (ev) => {
+    lienzo.setPointerCapture(ev.pointerId);
+    arrastrando = true; movido = 0;
+    x0 = ultimoX = ev.clientX;
+    giroV = 0;
+    lienzo.classList.add('arrastrando');
+    aNDC(ev); apuntar();
+  });
+  lienzo.addEventListener('pointermove', (ev) => {
+    if (arrastrando) {
+      const dx = ev.clientX - ultimoX;
+      movido += Math.abs(dx);
+      giroObjetivo += dx * 0.006;
+      giroV = dx * 0.00055;
+      ultimoX = ev.clientX;
+      if (movido > 8) { hover = -1; ficha(null); }
+    } else {
+      aNDC(ev); apuntar();
+      if (hover >= 0) {
+        const d = MAZO[hover];
+        fichaEl.style.left = ev.clientX + 'px';
+        fichaEl.style.top = ev.clientY + 'px';
+      }
+    }
+  });
+  const soltar = (ev) => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    lienzo.classList.remove('arrastrando');
+    if (movido < 8) { aNDC(ev); apuntar(); if (hover >= 0) abrir(hover); }
+  };
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', () => { arrastrando = false; lienzo.classList.remove('arrastrando'); });
+  lienzo.addEventListener('pointerleave', () => { hover = -1; ficha(null); });
+
+  addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight') giroObjetivo += 0.28;
+    if (ev.key === 'ArrowLeft') giroObjetivo -= 0.28;
+    if (ev.key === 'Enter' && hover >= 0) abrir(hover);
+    if (/^[1-7]$/.test(ev.key)) abrir(+ev.key - 1);
+  });
+
+  /* ---------- resize / calidad ---------- */
+  let dpr = Math.min(devicePixelRatio || 1, 2);
+  function medir() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camara.aspect = w / h;
+    /* en móvil, aleja para que quepa el abanico */
+    camara.position.z = w < 720 ? 9.6 : 7.4;
+    camara.position.y = w < 720 ? 0.05 : 0.12;
+    camara.updateProjectionMatrix();
+  }
+  addEventListener('resize', medir);
+  medir();
+
+  /* ---------- bucle ---------- */
+  let t0 = performance.now(), frames = 0, fpsMedidos = 0, ultimoFps = t0;
+  function bucle(ahora) {
+    const dt = Math.min((ahora - t0) / 1000, 0.05); t0 = ahora;
+    frames++;
+    if (ahora - ultimoFps > 900) { fpsMedidos = Math.round(frames * 1000 / (ahora - ultimoFps)); frames = 0; ultimoFps = ahora; }
+
+    /* giro con inercia */
+    if (!arrastrando) {
+      giroObjetivo += giroV * 60 * dt;
+      giroV *= Math.pow(0.0025, dt);
+      if (Math.abs(giroV) < 0.000002) giroV = 0;
+    }
+    mazo.rotation.y += (giroObjetivo - mazo.rotation.y) * Math.min(1, dt * 7);
+
+    /* respiración */
+    const resp = reducido ? 0 : Math.sin(ahora / 2400) * 0.02;
+    mazo.position.y = -0.12 + resp;
+
+    /* cartas: hover levanta y endereza */
+    cartas.forEach((g, i) => {
+      const d = g.userData.t;
+      const esHover = i === hover;
+      const tx = d.x, ty = d.y + (esHover ? 0.34 : 0) + (esHover ? Math.sin(ahora / 260) * 0.02 : 0);
+      const tz = d.z + (esHover ? 0.50 : 0);
+      const rz = d.rz * (esHover ? 0.28 : 1);
+      const ry = d.ry * (esHover ? 0.25 : 1);
+      const s = esHover ? 1.07 : 1;
+      const k = Math.min(1, dt * 9);
+      g.position.x += (tx - g.position.x) * k;
+      g.position.y += (ty - g.position.y) * k;
+      g.position.z += (tz - g.position.z) * k;
+      g.rotation.z += (rz - g.rotation.z) * k;
+      g.rotation.y += (ry - g.rotation.y) * k;
+      g.rotation.x += ((esHover ? 0.10 : 0) - g.rotation.x) * k;
+      g.scale.x += (s - g.scale.x) * k;
+      g.scale.y += (s - g.scale.y) * k;
+      g.scale.z += (s - g.scale.z) * k;
+    });
+
+    /* polvo */
+    if (particulas) {
+      const p = particulas.geometry.attributes.position, v = particulas.userData.vel;
+      for (let i = 0; i < p.count; i++) {
+        let y = p.array[i * 3 + 1] + v[i] * (reducido ? 20 : 60) * dt;
+        if (y > 5.2) y = -5.2;
+        p.array[i * 3 + 1] = y;
+        p.array[i * 3] += Math.sin((ahora / 3200) + i) * 0.00045;
+      }
+      p.needsUpdate = true;
+    }
+
+    renderer.render(escena, camara);
+    requestAnimationFrame(bucle);
+  }
+
+  montar().then(() => requestAnimationFrame(bucle)).catch((e) => {
+    console.error(e);
+    aviso('La escena no arrancó. Abajo tienes las siete puertas como enlaces.');
+  });
+})();
+</script>
+</body>
+</html>
