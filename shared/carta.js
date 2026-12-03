@@ -6,17 +6,15 @@
 (function () {
   const W = 1024, H = 1432;
 
-  const FUENTES = [
-    ['Space Grotesk', '../assets/fonts/space-grotesk-400.woff2', '400'],
-    ['Space Grotesk', '../assets/fonts/space-grotesk-500.woff2', '500'],
-    ['Space Grotesk', '../assets/fonts/space-grotesk-600.woff2', '600'],
-    ['Space Grotesk', '../assets/fonts/space-grotesk-700.woff2', '700']
-  ];
+  /* base de assets: "../assets/" en el laboratorio, "assets/" en davidantizar.com */
+  const BASE = () => (window.CARTA_BASE || '../assets/');
+  const FUENTES = (base) => [400, 500, 600, 700].map(p => ['Space Grotesk', base + 'fonts/space-grotesk-' + p + '.woff2', String(p)]);
 
   let listo = null;
   function preparar() {
     if (listo) return listo;
-    listo = Promise.all(FUENTES.map(async ([fam, url, peso]) => {
+    const base = BASE();
+    listo = Promise.all(FUENTES(base).map(async ([fam, url, peso]) => {
       try { const f = new FontFace(fam, `url(${url})`, { weight: peso }); await f.load(); document.fonts.add(f); }
       catch (e) { /* fuente de sistema como red */ }
     })).then(() => true);
@@ -30,7 +28,7 @@
       const img = new Image();
       img.onload = () => res(img);
       img.onerror = () => res(null);
-      img.src = '../assets/cartas/' + d.material + '.webp';
+      img.src = BASE() + 'cartas/' + d.material + '.webp';
     });
     return CACHE[d.id];
   }

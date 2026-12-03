@@ -86,6 +86,9 @@
     background:rgba(10,11,15,.95);border:1px solid rgba(224,178,92,.4);border-radius:14px;padding:22px;
     font-size:14px;line-height:1.5;text-align:center;display:none}
   .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .solo-lectores-fijo{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:18px;background:#0A0C11;border-top:1px solid rgba(224,178,92,.3)}
+  .solo-lectores-fijo ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .solo-lectores-fijo a{color:var(--oro-claro);text-decoration:none;border:1px solid rgba(224,178,92,.35);border-radius:999px;padding:8px 14px;font-size:13px}
   @media (max-width:760px){
     .hud{padding:16px 15px 18px}
     .pie{flex-direction:column;align-items:flex-start;gap:14px}
@@ -133,6 +136,15 @@
 <div class="contador" id="contador"><b id="cNum">1</b> / 7 · toca otra</div>
 <nav class="solo-lectores" aria-label="Puertas del sitio"><ul id="lectores"></ul></nav>
 <div class="aviso" id="aviso"></div>
+<noscript><nav class="solo-lectores-fijo" aria-label="Puertas del sitio"><ul>
+<li><a href="https://www.linkedin.com/in/davidantizar/">LinkedIn</a></li>
+<li><a href="https://www.instagram.com/DNtizar/">Instagram</a></li>
+<li><a href="https://x.com/DNtizar">X</a></li>
+<li><a href="mailto:dantizar@gmail.com">Escríbeme</a></li>
+<li><a href="https://github.com/Ntizar?tab=repositories">GitHub</a></li>
+<li><a href="https://kit72h.com/">Kit72h</a></li>
+<li><a href="https://www.amazon.es/dp/B0CP8HS3TZ?tag=ntizar-21">El poni de Von der Leyen</a></li>
+</ul></nav></noscript>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="../shared/datos.js"></script>
@@ -146,11 +158,12 @@
     MAZO.map(d => `<li><a href="${d.url}"${d.ext?' target="_blank" rel="noopener"':''}>${d.nombre}</a></li>`).join('');
 
   const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
-  if (!window.THREE) { aviso('No se pudo cargar three.js.'); return; }
+  const irClasica = () => { if (window.CLASSIC_FALLBACK) setTimeout(() => location.replace(window.CLASSIC_FALLBACK), 900); };
+  if (!window.THREE) { aviso('No se pudo cargar la escena. Abriendo la versión sin 3D…'); irClasica(); return; }
   const lienzo = document.getElementById('lienzo');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !esMovil(), alpha: false }); }
-  catch (e) { aviso('Sin WebGL en este navegador.'); return; }
+  catch (e) { aviso('Este navegador no puede pintar la escena. Abriendo la versión sin 3D…'); irClasica(); return; }
   renderer.shadowMap.enabled = false;   // no hay superficie que reciba sombra: sólo auto-sombreado y artefactos
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -679,7 +692,7 @@
   }
 
   montar().then(() => { aplicarGrieta(); requestAnimationFrame(bucle); })
-    .catch(e => { console.error(e); aviso('La escena no arrancó.'); });
+    .catch(e => { console.error(e); aviso('La escena no arrancó. Abriendo la versión sin 3D…'); irClasica(); });
 })();
 </script>
 </body>
