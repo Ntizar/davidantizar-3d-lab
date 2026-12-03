@@ -266,7 +266,8 @@
     const cv = await canvas(d, i, total);
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+    t.anisotropy = 1;
     t.needsUpdate = true;
     return t;
   }
