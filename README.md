@@ -14,8 +14,19 @@ Sin build, sin frameworks, sin backend: `three@0.160.0` y JavaScript plano.
 Las cartas se generan en canvas (`shared/carta.js`) con el arte de `assets/cartas`.
 
 **La 02 está publicada en producción**: es la portada de [davidantizar.com](https://davidantizar.com),
-con la versión anterior sin 3D en `https://davidantizar.com/clasico.html`. Este repositorio queda como
-taller de las otras cuatro y como banco de pruebas antes de tocar el sitio real.
+con la versión anterior sin 3D en `https://davidantizar.com/clasico.html`. Este repositorio es el
+taller: aquí se prueba y desde aquí se sube.
+
+## Cómo se ve la 02
+
+- **Primer estado: solo el sobre.** Sin titulares, sin botones, sin pistas de texto. Fondo negro con
+  polvo en suspensión y un resplandor tenue detrás. El sobre respira y sigue al puntero.
+- **Foil de estudio, no un plano dorado.** El material es metal (metalness .78) y el brillo lo pone un
+  `envMap` generado en canvas con cajas de luz reales (`CARTA.estudio`). El color sale de una base
+  champagne uniforme, con grano fino, mapa de rugosidad y relieve. **Sin softbox frontal el metal se ve
+  mate**: en equirect, el frontal son los dos bordes de la imagen, no el centro.
+- **Se rasga con el dedo**: la grieta avanza con el arrastre y la tapa salta al 40 %. Al abrir aparece
+  el HUD con el título, y las siete cartas salen en abanico (escritorio) o en rejilla 4+3 (móvil).
 
 ## Ver
 
@@ -24,17 +35,33 @@ python3 -m http.server 8931 --bind 127.0.0.1     # desde la raíz
 # http://127.0.0.1:8931/02-booster/
 ```
 
-## Verificar el gesto (headless)
+## Verificar sin navegador a la vista
 
-`scripts/rasgar.py` arrastra de verdad por el sobre (ratón o dedo) y deja tres capturas: cerrado,
-a medio rasgar y abierto; en móvil, además, la carta ampliada.
+Los tres scripts levantan **su propio servidor** con `--servir`: el `http.server` de fondo se muere sin
+avisar y la captura sale en blanco sin dar ni un error.
 
 ```bash
-uv run --with websocket-client python scripts/rasgar.py http://127.0.0.1:8931/02-booster/ shots/e02 escritorio
-uv run --with websocket-client python scripts/rasgar.py http://127.0.0.1:8931/02-booster/ shots/m02 movil
+# una captura suelta
+uv run --with websocket-client python scripts/ver.py "http://127.0.0.1:8931/02-booster/" shots/x.png --servir .
+
+# el gesto completo: cerrado, rasgando, abierto y (en móvil) la carta ampliada
+uv run --with websocket-client python scripts/rasgar.py "http://127.0.0.1:8931/02-booster/" shots/e02 escritorio --servir .
+uv run --with websocket-client python scripts/rasgar.py "http://127.0.0.1:8931/02-booster/" shots/m02 movil --servir .
 ```
 
 Contrato de la escena: `window.__listo`, `window.__estado()` y `window.__dbg`.
+
+## Subir a producción
+
+El HTML de producción **no se edita a mano**: se genera desde la 02.
+
+```bash
+cp shared/carta.js ../DavidAntizar.com/assets/js/carta.js
+python3 scripts/a_produccion.py          # rutas, cabeza SEO, three.js local y red de seguridad
+```
+
+`scripts/cabeza-produccion.html` guarda el `<head>` del sitio real (title, og, twitter, canonical,
+manifest, iconos, preloads). Si cambia el SEO, se cambia ahí.
 
 ## Datos y cartas
 

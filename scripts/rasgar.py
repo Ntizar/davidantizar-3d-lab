@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Prueba el gesto de rasgado y las capturas de la propuesta 02.
 
-uso: rasgar.py <url> <prefijo> [escritorio|movil]
+uso: rasgar.py <url> <prefijo> [escritorio|movil] [--servir RUTA]
 Genera <prefijo>-cerrado.png, -rasgando.png, -abierto.png y, en móvil, -ampliada.png
+Con --servir levanta su propio servidor estatico: el servidor de fondo se muere y
+las capturas salen en blanco sin dar ni un error.
 """
-import sys, os, time, json
+import sys, os, time, json, threading, functools
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 sys.path.insert(0, os.path.dirname(__file__))
 from probe import CDP
 
@@ -20,8 +23,18 @@ def dedo(c, tipo, x, y):
 
 
 def main():
-    url, pref = sys.argv[1], sys.argv[2]
-    modo = sys.argv[3] if len(sys.argv) > 3 else "escritorio"
+    args = sys.argv[1:]
+    servir = None
+    if "--servir" in args:
+        k = args.index("--servir"); servir = args[k + 1]; del args[k:k + 2]
+    url, pref = args[0], args[1]
+    modo = args[2] if len(args) > 2 else "escritorio"
+    srv = None
+    if servir:
+        puerto = int(url.split("//")[1].split("/")[0].split(":")[1])
+        h_srv = functools.partial(SimpleHTTPRequestHandler, directory=os.path.abspath(servir))
+        srv = ThreadingHTTPServer(("127.0.0.1", puerto), h_srv); srv.daemon_threads = True
+        threading.Thread(target=srv.serve_forever, daemon=True).start(); time.sleep(.6)
     movil = modo == "movil"
     w, h = (390, 844) if movil else (1440, 900)
     # mobile=True rompe la captura del canvas WebGL en SwiftShader: se simula con viewport estrecho
@@ -75,6 +88,7 @@ def main():
         print("errores:", json.dumps(c.errores[:5], ensure_ascii=False))
     finally:
         c.cerrar()
+        if srv: srv.shutdown()
 
 
 if __name__ == "__main__":
