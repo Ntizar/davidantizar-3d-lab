@@ -35,11 +35,7 @@ s = s.replace('<script src="assets/js/datos.js"></script>',
               '<script>window.CARTA_BASE = "assets/"; window.CLASSIC_FALLBACK = "clasico.html";</script>\n'
               '<script src="assets/js/datos.js"></script>')
 
-# 4. salida discreta a la version sin 3D: el enlace existe en el laboratorio pero oculto
-s = s.replace('id="sin3d" href="clasico.html" hidden',
-              'id="sin3d" href="clasico.html" title="Versión sin 3D, con el mazo en HTML"')
-
 open(os.path.join(DESTINO, "index.html"), "w", encoding="utf-8").write(s)
 print("escrito", os.path.join(DESTINO, "index.html"), len(s), "chars")
-for marca in ("assets/js/three.min.js", "CARTA_BASE", "CLASSIC_FALLBACK", 'class="sin3d"'):
+for marca in ("assets/js/three.min.js", "CARTA_BASE", "CLASSIC_FALLBACK"):
     print(("  ok  " if marca in s else "  FALTA ") + marca)

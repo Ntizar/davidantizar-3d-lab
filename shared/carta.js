@@ -271,7 +271,9 @@
     }
     const t = new THREE.CanvasTexture(src);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+    t.generateMipmaps = !!window.MIPMAPS;
+    t.minFilter = window.MIPMAPS ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+    t.anisotropy = window.ANISO || 1;
     t.anisotropy = 1;
     t.needsUpdate = true;
     return t;
@@ -300,68 +302,66 @@
     const t = new THREE.CanvasTexture(c);
     t.mapping = THREE.EquirectangularReflectionMapping;
     t.colorSpace = THREE.SRGBColorSpace;
-    const pm = new THREE.PMREMGenerator(renderer);
-    const env = pm.fromEquirectangular(t).texture;
-    pm.dispose(); t.dispose();
-    return env;
+    t.needsUpdate = true;
+    return t;   // equirect directo: reflejos de espejo, no el cubemap difuminado del PMREM
   }
 
 
-  /* entorno de estudio: cajas de luz de verdad (un metal refleja lo que tiene delante;
-     con un degradado difuso el oro se ve como plastico marron) */
+  /* entorno de estudio PULIDO: el oro de espejo no lo hace el color, lo hace el reflejo.
+     Luces con borde (poco blur), horizonte marcado y un especular duro. */
   function estudio(renderer) {
     const W = 2048, H = 1024;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
 
-    g.fillStyle = '#030407'; g.fillRect(0, 0, W, H);
+    /* cielo: negro arriba, horizonte luminoso, suelo oscuro: esa linea es la que
+       convierte el metal en espejo */
+    g.fillStyle = '#020305'; g.fillRect(0, 0, W, H);
     const cielo = g.createLinearGradient(0, 0, 0, H);
-    cielo.addColorStop(0.00, '#23262e');
-    cielo.addColorStop(0.40, '#0d0f14');
-    cielo.addColorStop(0.50, '#07080c');
-    cielo.addColorStop(0.62, '#0b0906');
-    cielo.addColorStop(1.00, '#020203');
+    cielo.addColorStop(0.00, '#15171c');
+    cielo.addColorStop(0.30, '#0a0b0e');
+    cielo.addColorStop(0.47, '#100d09');
+    cielo.addColorStop(0.50, '#3a2f22');
+    cielo.addColorStop(0.505, '#f7e9cf');
+    cielo.addColorStop(0.52, '#2a2218');
+    cielo.addColorStop(0.62, '#0a0806');
+    cielo.addColorStop(1.00, '#010101');
     g.fillStyle = cielo; g.fillRect(0, 0, W, H);
 
-    /* cajas de luz: rectangulos nitidos difuminados lo justo */
+    /* cajas de luz con borde: blur bajo = reflejo limpio, no mancha */
     function caja(x, y, w, h, color, alfa, blur) {
       g.save();
-      g.filter = 'blur(' + (blur || 26) + 'px)';
+      g.filter = 'blur(' + (blur || 8) + 'px)';
       g.globalAlpha = alfa;
-      const gr = g.createLinearGradient(x, y, x, y + h);
-      gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = color;
-      g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, Math.min(w, h) * .12) : g.rect(x, y, w, h);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(x, y, w, h, Math.min(w, h) * .08); else g.rect(x, y, w, h);
       g.fill();
       g.restore();
     }
 
-    caja(150, 40, 560, 300, '#fff6e2', 0.95, 34);      /* softbox principal, alto izquierda */
-    caja(820, 0, 300, 210, '#ffedc9', 0.65, 30);       /* segundo foco, mas al centro */
-    caja(1440, 90, 130, 700, '#ffeed2', 0.42, 26);     /* tira vertical, apenas mas fria */
-    caja(1700, 40, 300, 380, '#fff6e4', 0.6, 34);      /* relleno derecha */
-    caja(260, 880, 900, 90, '#ffcf94', 0.32, 34);      /* rebote calido del suelo */
-    /* softbox frontal: en equirect son los dos bordes; sin el, la cara plana sale mate */
-    caja(-140, 70, 380, 620, '#fff6e0', 0.85, 40);
-    caja(1820, 70, 380, 620, '#fff6e0', 0.85, 40);
-    caja(1240, 930, 700, 70, '#ffd9a8', 0.22, 30);
+    caja(120, 40, 620, 300, '#fffdf7', .98, 10);       /* softbox principal */
+    caja(900, 20, 340, 190, '#fff8ea', .85, 9);        /* foco central alto */
+    caja(1600, 60, 180, 760, '#f2f6ff', .70, 8);       /* tira vertical derecha */
+    caja(-40, 120, 240, 700, '#fffaf0', .72, 10);      /* softbox frontal izquierda */
+    caja(1848, 120, 240, 700, '#fffaf0', .72, 10);     /* softbox frontal derecha */
+    caja(300, 860, 900, 70, '#ffd9a0', .45, 12);       /* rebote calido */
+    caja(1300, 880, 620, 60, '#ffcf92', .30, 12);
 
-    /* el especular que da vida al foil: una luna blanca pura */
+    /* especular puntual, muy duro: una chispa blanca */
     g.save();
-    g.filter = 'blur(6px)'; g.globalAlpha = 1;
-    const luna = g.createRadialGradient(980, 260, 0, 980, 260, 46);
-    luna.addColorStop(0, '#ffffff'); luna.addColorStop(.5, 'rgba(255,252,244,.85)');
-    luna.addColorStop(1, 'rgba(255,245,225,0)');
-    g.fillStyle = luna; g.beginPath(); g.arc(980, 260, 46, 0, Math.PI * 2); g.fill();
+    g.filter = 'blur(2px)';
+    const chispa = g.createRadialGradient(1010, 300, 0, 1010, 300, 34);
+    chispa.addColorStop(0, '#ffffff'); chispa.addColorStop(.45, 'rgba(255,253,246,.9)');
+    chispa.addColorStop(1, 'rgba(255,250,235,0)');
+    g.fillStyle = chispa; g.beginPath(); g.arc(1010, 300, 34, 0, Math.PI * 2); g.fill();
     g.restore();
 
     const t = new THREE.CanvasTexture(c);
     t.mapping = THREE.EquirectangularReflectionMapping;
     t.colorSpace = THREE.SRGBColorSpace;
-    const pm = new THREE.PMREMGenerator(renderer);
-    const env = pm.fromEquirectangular(t).texture;
-    pm.dispose(); t.dispose();
-    return env;
+    t.needsUpdate = true;
+    return t;   // equirect directo: reflejos de espejo, no el cubemap difuminado del PMREM
   }
 
   /* sprite de resplandor redondo, para puntos/halos */

@@ -25,8 +25,12 @@ taller: aquí se prueba y desde aquí se sube.
   `envMap` generado en canvas con cajas de luz reales (`CARTA.estudio`). El color sale de una base
   champagne uniforme, con grano fino, mapa de rugosidad y relieve. **Sin softbox frontal el metal se ve
   mate**: en equirect, el frontal son los dos bordes de la imagen, no el centro.
-- **Se rasga con el dedo**: la grieta avanza con el arrastre y la tapa salta al 40 %. Al abrir aparece
-  el HUD con el título, y las siete cartas salen en abanico (escritorio) o en rejilla 4+3 (móvil).
+- **Se rompe en cualquier dirección**: el primer tramo del arrastre decide el corte y el sobre se parte por
+  ese plano, sea horizontal, vertical o diagonal. Las dos mitades son recortes reales de la misma caja
+  (`clippingPlanes`), así que el corte se ve limpio en cualquier ángulo.
+- **La apertura es una puerta sobre el corte**: la mitad arrancada gira sobre el eje del corte (tres grupos
+  encadenados: orientar → girar → deshacer la orientación) y se va hacia atrás mientras la otra se hunde.
+  Las siete cartas salen después, en abanico (escritorio) o en rejilla 4+3 (móvil).
 
 ## Ver
 
