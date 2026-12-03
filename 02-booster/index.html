@@ -356,7 +356,7 @@
     const canto = new THREE.MeshStandardMaterial({ color: '#E8C681', metalness: .45, roughness: .36, envMapIntensity: 1.1 });
     for (let i = 0; i < MAZO.length; i++) {
       const d = MAZO[i];
-      const tex = await CARTA.textura(d, i, MAZO.length);
+      const tex = await CARTA.textura(d, i, MAZO.length, 0.8);
       /* la carta es una lámina impresa: color fiel al arte, sin depender de la luz */
       const m = new THREE.MeshBasicMaterial({ map: tex });
       /* la carta es una lámina: el arte va en toda la caja (los cantos miden 0,014) */

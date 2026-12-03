@@ -262,9 +262,16 @@
   }
 
   /* ---------- utilidades 3D compartidas ---------- */
-  async function textura(d, i, total) {
+  async function textura(d, i, total, escala) {
     const cv = await canvas(d, i, total);
-    const t = new THREE.CanvasTexture(cv);
+    let src = cv;
+    if (escala && escala < 1) {
+      /* textura a menor resolución: menos memoria de GPU, misma nitidez en pantalla */
+      src = document.createElement('canvas');
+      src.width = Math.round(W * escala); src.height = Math.round(H * escala);
+      src.getContext('2d').drawImage(cv, 0, 0, src.width, src.height);
+    }
+    const t = new THREE.CanvasTexture(src);
     t.colorSpace = THREE.SRGBColorSpace;
     t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
     t.anisotropy = 1;
